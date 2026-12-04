@@ -913,7 +913,7 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
     var f=fileForShare();
     if(!f||!canShareFiles())return false;
     try{
-      await navigator.share({files:[f],title:'Touro Azul',text:CAPTION});
+      await navigator.share({files:[f],title:'Touro Azul'});
       status('Compartilhado com arquivo!');
       return true;
     }catch(e){return !!(e&&e.name==='AbortError');}
@@ -956,10 +956,7 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
         }
         return;
       }
-      var url=socialUrl(net);
-      if(url)window.open(url,'_blank','noopener');
-      $('shareModal').hidden=true;
-      status('Rede aberta. Salve o arquivo e anexe na publicação.');
+      $('shareNote').textContent='Este navegador não anexa o arquivo. Toque em “Copiar” para copiar a imagem ou use “Salvar na galeria” e publique na rede.';
     });
   });
 
