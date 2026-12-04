@@ -65,6 +65,14 @@ video#video{display:none}
 #install{margin-bottom:12px}
 small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
 .link-btn{background:none;border:0;color:var(--cyan);font-size:13px;font-weight:700;padding:8px 0 0;text-decoration:underline}
+.tabs-main{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.tabs-main button{padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.tabs-main button.on{background:var(--cyan);color:#04243a;border-color:var(--cyan)}
+.dose-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.dose-grid>div{background:var(--bg);border-radius:10px;padding:12px 6px;text-align:center}
+.dose-grid span{display:block;font-size:11px;color:var(--muted);font-weight:600}
+.dose-grid strong{display:block;font-size:21px;color:var(--cyan);margin-top:4px}
+#waterImg{width:100%;border-radius:10px;display:block}
 .editor{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 .editor h3{font-size:15px;margin:0 0 4px}
 .editor label.sl{display:block;font-size:13px;color:var(--muted);margin:8px 0 2px;font-weight:600}
@@ -103,6 +111,12 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
 </header>
 
 <main>
+  <div class="tabs-main">
+    <button id="tabCapture" class="on">📷 Registro</button>
+    <button id="tabDoseBtn">💧 Dosagem</button>
+  </div>
+
+  <div id="tabCapturePane">
   <button id="install" class="ghost" hidden>Instalar o app no celular</button>
 
   <section class="card" id="startCard">
@@ -185,6 +199,47 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
       <button id="shareOpen" class="ghost">Compartilhar</button>
     </div>
   </section>
+
+  </div>
+
+  <div id="tabDosePane" hidden>
+    <section class="card">
+      <h2>Dosagem da piscina</h2>
+      <p class="sub">Informe largura e comprimento e tire uma foto da água. Profundidade padrão considerada: <b>1,30 m</b>. Tudo em gramas.</p>
+      <label class="field" for="poolW">Largura (metros)</label>
+      <input type="number" id="poolW" inputmode="decimal" min="1" max="30" step="0.1" placeholder="Ex.: 4">
+      <label class="field" for="poolL">Comprimento (metros)</label>
+      <input type="number" id="poolL" inputmode="decimal" min="1" max="50" step="0.1" placeholder="Ex.: 8">
+      <label class="field">Foto da cor da água</label>
+      <div class="btn-row">
+        <label class="ghost" for="waterPhoto">📷 Tirar foto</label>
+        <label class="ghost" for="waterGallery">🖼️ Da galeria</label>
+      </div>
+      <input id="waterPhoto" type="file" accept="image/*" capture="environment" hidden>
+      <input id="waterGallery" type="file" accept="image/*" hidden>
+      <div id="waterBox" hidden style="margin-top:12px">
+        <img id="waterImg" alt="Cor da água analisada">
+        <p class="note" id="waterColor"></p>
+      </div>
+      <button id="doseGo" class="primary" style="margin-top:14px">Calcular dosagem</button>
+      <small class="note">A IA analisa a cor da água e devolve a receita em gramas. Sem internet, usa a tabela interna do piscineiro.</small>
+    </section>
+
+    <section class="card" id="doseResult" hidden>
+      <h2>Receita para hoje</h2>
+      <p class="sub" id="doseSummary"></p>
+      <div class="dose-grid">
+        <div><span>CLORO</span><strong id="doseCloro"></strong></div>
+        <div><span>BARRILHA</span><strong id="doseBarrilha"></strong></div>
+        <div><span>SULFATO DE ALUMÍNIO</span><strong id="doseSulfato"></strong></div>
+      </div>
+      <p class="note" id="doseText"></p>
+      <div class="btn-row">
+        <button id="doseCopy" class="ghost">Copiar receita</button>
+        <button id="doseShare" class="ghost">Compartilhar</button>
+      </div>
+    </section>
+  </div>
 
   <p style="text-align:center;color:var(--muted);font-size:12px;margin:22px 0 0">
     Touro Azul Solutions • Piscineiro • Lucas Daniel • 62 99434-3085
@@ -773,6 +828,140 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
     cmdSR.onend=function(){$('headerMic').classList.remove('listening');};
   }else{$('headerMic').disabled=true;}
   $('headerMic').addEventListener('click',function(){if(!cmdSR)return;try{cmdSR.start();$('headerMic').classList.add('listening');status('Ouvindo… diga o comando.');}catch(e){}});
+
+  /* ---------- aba de dosagem ---------- */
+  var waterKey='', waterUrl='', waterData='', waterRgb=[], doseInfo=null;
+  var DOSES={
+    azul:{cloro:2,barrilha:0,sulfato:0,label:'Azul / cristalina (água já limpa)'},
+    turva:{cloro:4,barrilha:8,sulfato:5,label:'Turva / leitosa (clarificação leve)'},
+    verde:{cloro:8,barrilha:10,sulfato:5,label:'Verde (choque + decantação leve)'},
+    escura:{cloro:8,barrilha:20,sulfato:40,label:'Escura / lamosa (decantação)'}
+  };
+
+  function switchTab(which){
+    var dose=which==='dose';
+    $('tabCapture').classList.toggle('on',!dose);
+    $('tabDoseBtn').classList.toggle('on',dose);
+    $('tabCapturePane').hidden=dose;
+    $('tabDosePane').hidden=!dose;
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  function analyzeWater(img){
+    var c=document.createElement('canvas'),side=120;c.width=side;c.height=side;
+    var x=c.getContext('2d');x.drawImage(img,0,0,side,side);
+    var d=x.getImageData(0,0,side,side).data,r=0,g=0,b=0,n=0;
+    for(var i=0;i<d.length;i+=28){r+=d[i];g+=d[i+1];b+=d[i+2];n++;}
+    r/=n;g/=n;b/=n;
+    var bright=(r+g+b)/3,key;
+    if(bright<65)key='escura';
+    else if(g>r*1.06&&g>b*1.02)key='verde';
+    else if(b>r*1.10&&b>g*1.02)key='azul';
+    else key='turva';
+    return {key:key,label:DOSES[key].label,rgb:[Math.round(r),Math.round(g),Math.round(b)]};
+  }
+
+  function handleWater(e){
+    var f=e.target.files&&e.target.files[0];if(!f)return;
+    if(waterUrl)URL.revokeObjectURL(waterUrl);
+    waterUrl=URL.createObjectURL(f);
+    var img=new Image();
+    img.onload=function(){
+      var a=analyzeWater(img);waterKey=a.key;
+      var sc=document.createElement('canvas'),side=320;sc.width=side;sc.height=side;
+      sc.getContext('2d').drawImage(img,0,0,side,side);
+      waterData=sc.toDataURL('image/jpeg',0.72);
+      $('waterImg').src=waterUrl;
+      $('waterColor').textContent='Cor detectada: '+a.label+'. Se preferir, escolha outra:';
+      $('waterBox').hidden=false;
+      $('doseResult').hidden=true;
+    };
+    img.src=waterUrl;
+    e.target.value='';
+  }
+
+  function localDoseText(info){
+    var d=info;
+    var head='Volume: '+d.liters+' litros ('+d.m3+' m³, profundidade 1,30 m). Água '+d.colorLabel+'.\n';
+    if(!d.barrilha&&!d.sulfato){
+      return head+'Água já limpa: use SOMENTE cloro, não decante. Isso economiza tempo e dinheiro.\n'+
+        'Dissolva o cloro em um balde com água da piscina e aplique à noite com a filtragem ligada. '+
+        'Nunca misture produtos no mesmo recipiente e confira a concentração no rótulo.';
+    }
+    return head+
+      '1) Dissolva o sulfato de alumínio em um balde com água da piscina, espalhe no fundo, deixe decantar e aspire.\n'+
+      '2) Dissolva a barrilha separadamente e espalhe na superfície com a bomba ligada.\n'+
+      '3) Dilua o cloro em outro balde e aplique à noite com a filtragem ligada.\n'+
+      '4) Nunca misture os produtos no mesmo recipiente; confira sempre o rótulo do produto.';
+  }
+
+  function aiGram(v,fallback){
+    return (v===undefined||v===null||isNaN(Number(v)))?fallback:Math.max(0,Math.round(Number(v)));
+  }
+
+  async function aiDoseResult(info){
+    if(location.protocol==='http:'||location.protocol==='https:'){
+      try{
+        var body={liters:info.liters,m3:info.m3,color:info.colorLabel,rgb:waterRgb,
+          cloro:info.cloro,barrilha:info.barrilha,sulfato:info.sulfato};
+        if(waterData)body.image=waterData;
+        var r=await fetch('/api/dose',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+        if(r.ok){var j=await r.json();if(j&&!j.fallback&&j.text)return j;}
+      }catch(e){}
+    }
+    return {text:localDoseText(info)};
+  }
+
+  async function calculateDose(){
+    var w=Number($('poolW').value), l=Number($('poolL').value);
+    if(!w||!l||w<=0||l<=0){status('Informe largura e comprimento em metros.',true);return;}
+    if(!waterKey){status('Tire ou escolha a foto da cor da água.',true);return;}
+    var m3=Math.round(w*l*1.3*100)/100, liters=Math.round(m3*1000);
+    var d=DOSES[waterKey];
+    doseInfo={liters:liters,m3:m3,colorLabel:d.label,
+      cloro:Math.round(d.cloro*m3),barrilha:Math.round(d.barrilha*m3),sulfato:Math.round(d.sulfato*m3)};
+    $('doseSummary').textContent=liters+' litros • '+m3+' m³ • '+d.label;
+    $('doseCloro').textContent=doseInfo.cloro+' g';
+    $('doseBarrilha').textContent=doseInfo.barrilha+' g';
+    $('doseSulfato').textContent=doseInfo.sulfato+' g';
+    $('doseText').textContent='Consultando o piscineiro…';
+    $('doseResult').hidden=false;
+    var ai=await aiDoseResult(doseInfo);
+    if(ai.color&&DOSES[ai.color]){
+      waterKey=ai.color;
+      var dd=DOSES[waterKey];
+      doseInfo.colorLabel=dd.label;
+      doseInfo.cloro=aiGram(ai.cloro,Math.round(dd.cloro*doseInfo.m3));
+      doseInfo.barrilha=aiGram(ai.barrilha,Math.round(dd.barrilha*doseInfo.m3));
+      doseInfo.sulfato=aiGram(ai.sulfato,Math.round(dd.sulfato*doseInfo.m3));
+      $('doseSummary').textContent=doseInfo.liters+' litros • '+doseInfo.m3+' m³ • '+dd.label;
+      $('doseCloro').textContent=doseInfo.cloro+' g';
+      $('doseBarrilha').textContent=doseInfo.barrilha+' g';
+      $('doseSulfato').textContent=doseInfo.sulfato+' g';
+      $('waterColor').textContent='Análise da IA: '+dd.label+(ai.reason?' • '+ai.reason:'');
+    }
+    $('doseText').textContent=ai.text||localDoseText(doseInfo);
+    $('doseResult').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+
+  $('tabCapture').addEventListener('click',function(){switchTab('capture');});
+  $('tabDoseBtn').addEventListener('click',function(){switchTab('dose');});
+  $('waterPhoto').addEventListener('change',handleWater);
+  $('waterGallery').addEventListener('change',handleWater);
+  $('doseGo').addEventListener('click',calculateDose);
+  $('doseCopy').addEventListener('click',function(){
+    if(!doseInfo){return;}
+    var t='DOSAGEM TOURO AZUL\n'+$('doseSummary').textContent+
+      '\nCloro: '+doseInfo.cloro+' g | Barrilha: '+doseInfo.barrilha+' g | Sulfato de alumínio: '+doseInfo.sulfato+' g\n'+
+      $('doseText').textContent;
+    navigator.clipboard.writeText(t).then(function(){status('Receita copiada.');}).catch(function(){status('Não foi possível copiar.',true);});
+  });
+  $('doseShare').addEventListener('click',function(){
+    if(!doseInfo)return;
+    var t='DOSAGEM TOURO AZUL — '+$('doseSummary').textContent+' — Cloro '+doseInfo.cloro+' g, Barrilha '+doseInfo.barrilha+' g, Sulfato '+doseInfo.sulfato+' g';
+    if(navigator.share)navigator.share({title:'Dosagem Touro Azul',text:t}).catch(function(){});
+    else status('Compartilhamento indisponível. Use Copiar receita.');
+  });
 
   /* ---------- câmera ---------- */
   async function openCamera(){

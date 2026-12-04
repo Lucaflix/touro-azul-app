@@ -16,6 +16,7 @@ O carimbo aparece **ao vivo na tela** e fica **gravado na foto e no vídeo** fin
 - ✨ **Gerar foto e vídeo por IA**: escreva ou fale a cena (“piscina azul limpa ao entardecer”). A imagem é criada por IA gratuita (Pollinations, sem chave) e o vídeo é animado a partir de cenas geradas, com carimbo e áudio/gravação no arquivo
 - 📤 **Compartilhar em todas as redes**: botão que abre a lista de apps do celular (WhatsApp, Telegram, Instagram, Facebook, X, TikTok, e-mail) com o arquivo anexo, além de atalhos para cada rede e copiar imagem
 - ✅ **Verificação de compatibilidade** com iPhone, Android e computador, mostrada no próprio app
+- 💧 **Aba Dosagem**: informe largura e comprimento, tire uma foto da água e a IA (gratuita, sem chave) devolve quantos **gramas** de cloro, barrilha e sulfato de alumínio usar. Profundidade padrão de 1,30 m. Se a água já estiver limpa, usa **somente cloro** — sem decantar, economizando tempo e dinheiro
 - 💾 Salvar arquivo (PNG para fotos, WebM/MP4 para vídeos)
 - 📲 Instalável como app na tela de início (PWA)
 
