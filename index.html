@@ -30,8 +30,11 @@ header{background:linear-gradient(135deg,var(--navy),#0d3f86);color:#fff;padding
 header img{width:56px;height:56px;flex:none;filter:drop-shadow(0 2px 6px #0006)}
 header h1{font-size:25px;font-weight:800;margin:0;letter-spacing:-.02em;line-height:1.1}
 header p{margin:3px 0 0;color:#bfe6f7;font-size:13px;font-weight:500}
-.hdr-mic{margin-left:auto;flex:none;width:42px;height:42px;border-radius:50%;background:#ffffff22;border:1px solid #ffffff55;color:#fff;font-size:19px;padding:0;display:flex;align-items:center;justify-content:center}
-.hdr-mic.listening{background:#e53935}
+.hdr-actions{margin-left:auto;display:flex;gap:8px;flex:none}
+.hdr-btn{width:42px;height:42px;border-radius:50%;background:#ffffff22;border:1px solid #ffffff55;color:#fff;font-size:18px;padding:0;display:flex;align-items:center;justify-content:center}
+.hdr-btn.listening{background:#e53935}
+.field{display:block;margin:12px 0 4px;font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+.modal-box .ghost{margin-top:8px}
 main{max-width:620px;margin:0 auto;padding:18px 14px 44px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px #0a265c0d}
 h2{font-size:17px;margin:0 0 10px;font-weight:700}
@@ -63,6 +66,7 @@ video#video{display:none}
 #result video{max-height:65vh}
 #install{margin-bottom:12px}
 small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
+.link-btn{background:none;border:0;color:var(--cyan);font-size:13px;font-weight:700;padding:8px 0 0;text-decoration:underline}
 .editor{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 .editor h3{font-size:15px;margin:0 0 4px}
 .editor label.sl{display:block;font-size:13px;color:var(--muted);margin:8px 0 2px;font-weight:600}
@@ -94,7 +98,10 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
     <h1>Touro Azul</h1>
     <p>Fotos e vídeos com carimbo da empresa</p>
   </div>
-  <button id="headerMic" class="hdr-mic" title="Comando de IA por voz">🎤</button>
+  <div class="hdr-actions">
+    <button id="headerMic" class="hdr-btn" title="Comando de IA por voz">🎤</button>
+    <button id="settingsBtn" class="hdr-btn" title="Personalizar carimbo">⚙️</button>
+  </div>
 </header>
 
 <main>
@@ -116,6 +123,7 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
     <input id="camVideoInput" type="file" accept="video/*" capture="video" hidden>
     <input id="galleryInput" type="file" accept="image/*,video/*" hidden>
     <small class="note">No celular (iPhone ou Android), os botões da câmera nativa funcionam mesmo sem HTTPS. A câmera ao vivo exige HTTPS.</small>
+    <button id="installMain" class="link-btn">Instalar app no celular</button>
   </section>
 
   <section class="cam-wrap" id="camWrap" hidden>
@@ -185,6 +193,30 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
   </p>
 </main>
 
+<div class="modal" id="settingsModal" hidden>
+  <div class="modal-box">
+    <h2>Personalizar carimbo</h2>
+    <p class="sub">Ajustes salvos neste aparelho. O carimbo oficial (logo, telefone, data e hora) permanece sempre.</p>
+    <label class="field" for="stampNote">Texto personalizado</label>
+    <input type="text" id="stampNote" placeholder="Ex.: Cliente João • Ordem 1234" maxlength="70">
+    <label class="field" for="stampGeo">Localização</label>
+    <select id="stampGeo">
+      <option value="off">Não incluir</option>
+      <option value="coords">Incluir coordenadas GPS</option>
+    </select>
+    <label class="field" for="stampSize">Tamanho da logo</label>
+    <select id="stampSize">
+      <option value="0.85">Compacta</option>
+      <option value="1" selected>Padrão</option>
+      <option value="1.2">Grande</option>
+    </select>
+    <button id="settingsSave" class="primary" style="margin-top:16px">Salvar configuração</button>
+    <button id="installBtn" class="ghost">Instalar app no celular</button>
+    <small class="note">No iPhone: botão Compartilhar do Safari → “Adicionar à Tela de Início”. No Android: menu do Chrome → “Instalar app”.</small>
+    <button id="settingsClose" class="ghost">Fechar</button>
+  </div>
+</div>
+
 <div class="modal" id="shareModal" hidden>
   <div class="modal-box">
     <h2>Compartilhar nas redes</h2>
@@ -222,6 +254,8 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
   var photoWhen=new Date();
   var edit={b:0,c:0,s:0,rot:0,flip:false,crop:'orig',sepia:0,warm:0,green:0,invert:false};
   var filterOK=(function(){var c=document.createElement('canvas').getContext('2d');c.filter='blur(1px)';return c.filter&&c.filter!=='none';})();
+  var stampCfg={note:'',geo:'off',size:1}, geoText='';
+  try{var saved=JSON.parse(localStorage.getItem('touro-azul-stamp')||'null');if(saved){stampCfg.note=saved.note||'';stampCfg.geo=saved.geo||'off';stampCfg.size=Number(saved.size)||1;}}catch(e){}
 
   function status(msg,err){var el=$('status');el.textContent=msg||'';el.className=err?'err':'';}
   function fmt(d,opt){try{return new Intl.DateTimeFormat('pt-BR',opt).format(d).toUpperCase();}catch(e){return d.toLocaleDateString('pt-BR',opt).toUpperCase();}}
@@ -239,29 +273,37 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
     c.save(); c.textBaseline='middle';
 
     if(logoOn && logo.complete && logo.naturalWidth){
-      var ls=Math.round(Math.min(w,h)*0.15), lx=pad, ly=pad;
+      var ls=Math.round(Math.min(w,h)*0.15*stampCfg.size), lx=pad, ly=pad;
       c.font='800 '+Math.round(s*1.5)+'px Barlow, Arial, sans-serif';
       var tw1=c.measureText('TOURO AZUL').width;
       c.font='600 '+Math.round(s*0.72)+'px Barlow, Arial, sans-serif';
       var tw2=c.measureText('SOLUTIONS • PISCINEIRO').width;
       c.font='700 '+Math.round(s*0.82)+'px Barlow, Arial, sans-serif';
       var tw3=phoneOn?c.measureText('TEL: '+PHONE).width:0;
-      var textW=Math.max(tw1,tw2,tw3);
-      var pw=Math.ceil(ls+pad*0.7+textW+pad*1.5), ph=Math.ceil(ls+pad*0.7);
+      var note=(stampCfg.note||'').trim().slice(0,60);
+      c.font='600 '+Math.round(s*0.72)+'px Barlow, Arial, sans-serif';
+      var tw4=note?c.measureText(note).width:0;
+      var textW=Math.max(tw1,tw2,tw3,tw4);
+      var pw=Math.ceil(ls+pad*0.7+textW+pad*1.5);
+      var ph=Math.ceil(Math.max(ls+pad*0.7,(note?4:3)*s*1.1+pad*0.5));
       c.fillStyle='rgba(4,20,44,0.72)';
       roundRect(c,lx,ly,pw,ph,Math.round(s*0.5)); c.fill();
       c.strokeStyle='rgba(90,210,240,0.85)'; c.lineWidth=Math.max(1,s*0.07);
       roundRect(c,lx,ly,pw,ph,Math.round(s*0.5)); c.stroke();
       c.drawImage(logo,lx+pad*0.35,ly+pad*0.35,ls,ls);
-      var tx=lx+pad*0.35+ls+pad*0.7, ty=ly+ph*0.30;
+      var tx=lx+pad*0.35+ls+pad*0.7, ty=ly+ph*0.26;
       c.textAlign='left';
       c.fillStyle='#ffffff'; c.font='800 '+Math.round(s*1.5)+'px Barlow, Arial, sans-serif';
-      c.fillText('TOURO AZUL',tx,ty-s*0.75);
+      c.fillText('TOURO AZUL',tx,ty-s*0.95);
       c.fillStyle='#7fe0f7'; c.font='600 '+Math.round(s*0.72)+'px Barlow, Arial, sans-serif';
-      c.fillText('SOLUTIONS • PISCINEIRO',tx,ty+s*0.20);
+      c.fillText('SOLUTIONS • PISCINEIRO',tx,ty+s*0.05);
       if(phoneOn){
         c.fillStyle='#ffffff'; c.font='700 '+Math.round(s*0.82)+'px Barlow, Arial, sans-serif';
-        c.fillText('TEL: '+PHONE,tx,ty+s*1.25);
+        c.fillText('TEL: '+PHONE,tx,ty+s*1.05);
+      }
+      if(note){
+        c.fillStyle='#7fe0f7'; c.font='600 '+Math.round(s*0.72)+'px Barlow, Arial, sans-serif';
+        c.fillText(note,tx,ty+s*2.05);
       }
     }else if(phoneOn){
       c.fillStyle='rgba(4,20,44,0.72)';
@@ -278,10 +320,12 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
       var dia=fmt(d,{weekday:'long'});
       var porExtenso=fmt(d,{day:'2-digit',month:'long',year:'numeric'});
       var line1=dia+' • '+porExtenso, line2='DATA: '+data+'    HORA: '+hora;
-      var fs=Math.round(s*1.55), fs2=Math.round(s*1.3);
+      var line3=geoText?'LOCAL: '+geoText:'';
+      var fs=Math.round(s*1.55), fs2=Math.round(s*1.3), fs3=Math.round(s*0.85);
       c.font='800 '+fs+'px Barlow, Arial, sans-serif'; var maxw=c.measureText(line1).width;
       c.font='700 '+fs2+'px Barlow, Arial, sans-serif'; maxw=Math.max(maxw,c.measureText(line2).width);
-      var bh=fs+fs2+pad*1.9, bw=Math.min(w,Math.ceil(maxw+pad*2.8));
+      if(line3){c.font='600 '+fs3+'px Barlow, Arial, sans-serif';maxw=Math.max(maxw,c.measureText(line3).width);}
+      var bh=fs+fs2+(line3?fs3:0)+pad*1.9, bw=Math.min(w,Math.ceil(maxw+pad*2.8));
       var bx=Math.round((w-bw)/2), by=h-bh-pad;
       c.fillStyle='rgba(4,20,44,0.82)'; roundRect(c,bx,by,bw,bh,Math.round(s*0.6)); c.fill();
       c.strokeStyle='rgba(90,210,240,0.85)'; c.lineWidth=Math.max(1,s*0.08);
@@ -291,8 +335,23 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
       c.fillText(line1,w/2,by+pad*0.9+fs/2);
       c.fillStyle='#7fe0f7'; c.font='700 '+fs2+'px Barlow, Arial, sans-serif';
       c.fillText(line2,w/2,by+pad*0.9+fs+fs2/2+s*0.2);
+      if(line3){
+        c.fillStyle='#7fe0f7'; c.font='600 '+fs3+'px Barlow, Arial, sans-serif';
+        c.fillText(line3,w/2,by+pad*0.9+fs+fs2+fs3/2+s*0.35);
+      }
     }
     c.restore();
+  }
+
+  function captureLocation(){
+    if(stampCfg.geo!=='coords'){geoText='';return;}
+    if(!navigator.geolocation){geoText='GPS indisponível';return;}
+    geoText='Obtendo...';
+    try{
+      navigator.geolocation.getCurrentPosition(function(p){
+        geoText=p.coords.latitude.toFixed(5)+', '+p.coords.longitude.toFixed(5);
+      },function(){geoText='';},{enableHighAccuracy:true,timeout:8000,maximumAge:30000});
+    }catch(e){geoText='';}
   }
 
   function shouldMirror(){
@@ -749,6 +808,7 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
   }
 
   function takePhoto(){
+    captureLocation();
     if(!video.videoWidth||!canvas.width)return;
     var src=document.createElement('canvas');src.width=canvas.width;src.height=canvas.height;
     var c=src.getContext('2d');
@@ -766,6 +826,7 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
   }
 
   function startRecording(){
+    captureLocation();
     if(recording)return;
     if(!window.MediaRecorder||!canvas.captureStream){status('Gravação não suportada neste navegador.',true);return;}
     if(!video.videoWidth&&!drawing){status('Abra a câmera ou escolha um vídeo primeiro.',true);return;}
@@ -873,6 +934,7 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
   /* ---------- arquivo da galeria / câmera nativa ---------- */
   async function handleFile(e){
     var f=e.target.files&&e.target.files[0];if(!f)return;
+    captureLocation();
     status('');stopDrawing();
     if(mediaStream){mediaStream.getTracks().forEach(function(t){t.stop();});mediaStream=null;}
     video.srcObject=null;
@@ -965,9 +1027,35 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
   logo.onload=function(){if(drawing)drawFrame();else if(editing)renderEdit(true);};
   logo.onerror=function(){status('Logo não encontrada (logo.webp).',true);};
 
+  function openSettings(){
+    $('stampNote').value=stampCfg.note;
+    $('stampGeo').value=stampCfg.geo;
+    $('stampSize').value=String(stampCfg.size);
+    $('settingsModal').hidden=false;
+  }
+  function doInstall(){
+    if(installEvent){installEvent.prompt();installEvent=null;$('install').hidden=true;}
+    else{status('iPhone: Compartilhar → Adicionar à Tela de Início. Android: menu do Chrome → Instalar app.');}
+  }
+  $('settingsBtn').addEventListener('click',openSettings);
+  $('settingsClose').addEventListener('click',function(){$('settingsModal').hidden=true;});
+  $('settingsModal').addEventListener('click',function(e){if(e.target===$('settingsModal'))$('settingsModal').hidden=true;});
+  $('settingsSave').addEventListener('click',function(){
+    stampCfg.note=$('stampNote').value.trim().slice(0,60);
+    stampCfg.geo=$('stampGeo').value;
+    stampCfg.size=Number($('stampSize').value)||1;
+    try{localStorage.setItem('touro-azul-stamp',JSON.stringify(stampCfg));}catch(e){}
+    if(stampCfg.geo==='off')geoText='';
+    $('settingsModal').hidden=true;
+    status('Configuração do carimbo salva.');
+    if(editing)renderEdit(true);else if(drawing)drawFrame();
+  });
+  $('installBtn').addEventListener('click',doInstall);
+  $('installMain').addEventListener('click',doInstall);
+
   if(window.beforeinstallprompt){
     window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installEvent=e;$('install').hidden=false;});
-    $('install').addEventListener('click',function(){if(!installEvent)return;installEvent.prompt();installEvent=null;$('install').hidden=true;});
+    $('install').addEventListener('click',doInstall);
   }
   if('serviceWorker' in navigator&&location.protocol!=='file:'){
     window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});
