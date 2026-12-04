@@ -920,8 +920,8 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
   }
 
   async function aiDoseResult(info){
-    var result=null;
-    if(location.protocol==='http:'||location.protocol==='https:'){
+    var result=null, isPages=location.hostname.indexOf('github.io')>-1;
+    if(!isPages&&(location.protocol==='http:'||location.protocol==='https:')){
       try{
         var body={liters:info.liters,m3:info.m3,color:info.colorLabel,rgb:waterRgb,
           cloro:info.cloro,barrilha:info.barrilha,sulfato:info.sulfato};
