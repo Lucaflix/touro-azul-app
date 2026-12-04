@@ -12,8 +12,6 @@
 <meta name="apple-mobile-web-app-title" content="Touro Azul">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&display=swap">
 <style>
 :root{
   --navy:#0a265c; --navy2:#062046; --cyan:#17a8d8; --cyan2:#5ad2f0;
@@ -25,7 +23,7 @@
   :root:not([data-theme="light"]){--bg:#071224;--surface:#10233d;--ink:#eaf2f8;--muted:#9bb0c4;--line:#263f5c;color-scheme:dark}
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Barlow,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45;-webkit-tap-highlight-color:transparent}
 header{background:linear-gradient(135deg,var(--navy),#0d3f86);color:#fff;padding:16px 16px 18px;display:flex;gap:12px;align-items:center;box-shadow:0 4px 18px #06204630}
 header img{width:56px;height:56px;flex:none;filter:drop-shadow(0 2px 6px #0006)}
 header h1{font-size:25px;font-weight:800;margin:0;letter-spacing:-.02em;line-height:1.1}
@@ -1106,6 +1104,10 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
     window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});
   }
   if(isIOS()||isAndroid())$('download').textContent='Salvar na galeria';
+  window.addEventListener('offline',function(){
+    status('Sem internet: câmera, carimbo, edição e salvamento funcionam. Apenas a IA/geração de imagem precisa de internet.');
+  });
+  window.addEventListener('online',function(){status('Internet conectada.');});
   checkCompat();
 })();
 </script>
