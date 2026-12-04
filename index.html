@@ -198,7 +198,13 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
     <h2>Personalizar carimbo</h2>
     <p class="sub">Ajustes salvos neste aparelho. O carimbo oficial (logo, telefone, data e hora) permanece sempre.</p>
     <label class="field" for="stampNote">Texto personalizado</label>
-    <input type="text" id="stampNote" placeholder="Ex.: Cliente João • Ordem 1234" maxlength="70">
+    <input type="text" id="stampNote" list="noteHistory" placeholder="Ex.: Cliente João • Ordem 1234" maxlength="70">
+    <datalist id="noteHistory"></datalist>
+    <label class="field" for="stampClock">Formato da hora</label>
+    <select id="stampClock">
+      <option value="24">24 horas (21:35)</option>
+      <option value="12">12 horas (09:35 PM)</option>
+    </select>
     <label class="field" for="stampGeo">Localização</label>
     <select id="stampGeo">
       <option value="off">Não incluir</option>
@@ -254,8 +260,8 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
   var photoWhen=new Date();
   var edit={b:0,c:0,s:0,rot:0,flip:false,crop:'orig',sepia:0,warm:0,green:0,invert:false};
   var filterOK=(function(){var c=document.createElement('canvas').getContext('2d');c.filter='blur(1px)';return c.filter&&c.filter!=='none';})();
-  var stampCfg={note:'',geo:'off',size:1}, geoText='';
-  try{var saved=JSON.parse(localStorage.getItem('touro-azul-stamp')||'null');if(saved){stampCfg.note=saved.note||'';stampCfg.geo=saved.geo||'off';stampCfg.size=Number(saved.size)||1;}}catch(e){}
+  var stampCfg={note:'',geo:'off',size:1,clock:'24'}, geoText='';
+  try{var saved=JSON.parse(localStorage.getItem('touro-azul-stamp')||'null');if(saved){stampCfg.note=saved.note||'';stampCfg.geo=saved.geo||'off';stampCfg.size=Number(saved.size)||1;stampCfg.clock=saved.clock||'24';}}catch(e){}
 
   function status(msg,err){var el=$('status');el.textContent=msg||'';el.className=err?'err':'';}
   function fmt(d,opt){try{return new Intl.DateTimeFormat('pt-BR',opt).format(d).toUpperCase();}catch(e){return d.toLocaleDateString('pt-BR',opt).toUpperCase();}}
@@ -316,7 +322,7 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
     if(dateOn){
       var d=when||new Date();
       var data=fmt(d,{day:'2-digit',month:'2-digit',year:'numeric'});
-      var hora=fmt(d,{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+      var hora=fmt(d,{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:stampCfg.clock==='12'});
       var dia=fmt(d,{weekday:'long'});
       var porExtenso=fmt(d,{day:'2-digit',month:'long',year:'numeric'});
       var line1=dia+' • '+porExtenso, line2='DATA: '+data+'    HORA: '+hora;
@@ -349,7 +355,14 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
     geoText='Obtendo...';
     try{
       navigator.geolocation.getCurrentPosition(function(p){
-        geoText=p.coords.latitude.toFixed(5)+', '+p.coords.longitude.toFixed(5);
+        var lat=p.coords.latitude.toFixed(5), lon=p.coords.longitude.toFixed(5);
+        geoText=lat+', '+lon;
+        fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+lat+'&lon='+lon+'&accept-language=pt-BR')
+          .then(function(r){return r.json();})
+          .then(function(j){
+            var a=j&&j.display_name;
+            if(a){var parts=a.split(',').map(function(x){return x.trim();});geoText=(parts[0]+' • '+parts[1]).slice(0,70);}
+          }).catch(function(){});
       },function(){geoText='';},{enableHighAccuracy:true,timeout:8000,maximumAge:30000});
     }catch(e){geoText='';}
   }
@@ -791,7 +804,9 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
 
   function uniqueName(ext){
     var d=new Date(),p=function(n){return String(n).padStart(2,'0');};
-    return 'touro-azul-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+'.'+ext;
+    var tag=(stampCfg.note||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+      .replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,28);
+    return 'touro-azul-'+(tag?tag+'-':'')+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+'.'+ext;
   }
 
   function showResult(blob,kind,quiet){
@@ -1031,6 +1046,11 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
     $('stampNote').value=stampCfg.note;
     $('stampGeo').value=stampCfg.geo;
     $('stampSize').value=String(stampCfg.size);
+    $('stampClock').value=stampCfg.clock;
+    var hist=[];try{hist=JSON.parse(localStorage.getItem('touro-azul-notes')||'[]');}catch(e){}
+    $('noteHistory').innerHTML=(Array.isArray(hist)?hist:[]).map(function(n){
+      var o=document.createElement('option');o.value=n;return o.outerHTML;
+    }).join('');
     $('settingsModal').hidden=false;
   }
   function doInstall(){
@@ -1044,7 +1064,16 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
     stampCfg.note=$('stampNote').value.trim().slice(0,60);
     stampCfg.geo=$('stampGeo').value;
     stampCfg.size=Number($('stampSize').value)||1;
+    stampCfg.clock=$('stampClock').value||'24';
     try{localStorage.setItem('touro-azul-stamp',JSON.stringify(stampCfg));}catch(e){}
+    if(stampCfg.note){
+      try{
+        var hist=JSON.parse(localStorage.getItem('touro-azul-notes')||'[]');
+        if(!Array.isArray(hist))hist=[];
+        hist=[stampCfg.note].concat(hist.filter(function(n){return n!==stampCfg.note;})).slice(0,12);
+        localStorage.setItem('touro-azul-notes',JSON.stringify(hist));
+      }catch(e){}
+    }
     if(stampCfg.geo==='off')geoText='';
     $('settingsModal').hidden=true;
     status('Configuração do carimbo salva.');
