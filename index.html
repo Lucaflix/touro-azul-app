@@ -887,20 +887,36 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
     return resultBlob.type.indexOf('mp4')>-1?'mp4':'webm';
   }
 
-  function download(){
+  async function download(){
     if(!resultBlob){status('Faça uma captura primeiro.',true);return;}
+    if((isIOS()||isAndroid())&&await shareWithFile())return;
+    if(isIOS()&&resultKind==='photo'){
+      window.open(resultUrl,'_blank');
+      status('Toque e segure a imagem para salvar na galeria.');
+      return;
+    }
     var a=document.createElement('a');a.href=resultUrl;a.download=uniqueName(currentExt());
-    document.body.appendChild(a);a.click();a.remove();status('Arquivo salvo.');
+    document.body.appendChild(a);a.click();a.remove();
+    status('Arquivo salvo. Para a galeria, use Compartilhar e escolha “Salvar imagem”.');
   }
 
   /* ---------- compartilhamento ---------- */
-  function shareFile(){
-    if(!resultBlob)return false;
-    var file=new File([resultBlob],uniqueName(currentExt()),{type:resultBlob.type});
-    if(navigator.canShare&&navigator.share&&navigator.canShare({files:[file]})){
-      return navigator.share({files:[file],title:'Touro Azul',text:CAPTION}).then(function(){status('Compartilhado!');}).catch(function(e){if(e.name!=='AbortError')status('Não foi possível compartilhar.',true);});
-    }
-    return false;
+  function fileForShare(){
+    if(!resultBlob)return null;
+    return new File([resultBlob],uniqueName(currentExt()),{type:resultBlob.type||'application/octet-stream'});
+  }
+  function canShareFiles(){
+    var f=fileForShare();
+    return !!(f&&navigator.canShare&&navigator.share&&navigator.canShare({files:[f]}));
+  }
+  async function shareWithFile(){
+    var f=fileForShare();
+    if(!f||!canShareFiles())return false;
+    try{
+      await navigator.share({files:[f],title:'Touro Azul',text:CAPTION});
+      status('Compartilhado com arquivo!');
+      return true;
+    }catch(e){return !!(e&&e.name==='AbortError');}
   }
 
   function socialUrl(net){
@@ -920,15 +936,16 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
   function openShare(){
     if(!resultBlob){status('Faça uma captura primeiro.',true);return;}
     $('captionText').textContent=CAPTION;
-    $('shareNote').textContent=navigator.canShare
-      ? 'No celular, o primeiro botão anexa o arquivo automaticamente. Nos botões abaixo, salve o arquivo e anexe na publicação.'
-      : 'Seu navegador não anexa arquivos automaticamente. Salve o arquivo e anexe na rede desejada.';
+    $('shareNote').textContent=canShareFiles()
+      ? 'O arquivo é anexado automaticamente. Na lista do celular, escolha a rede ou “Salvar imagem” para ir à galeria.'
+      : 'Este navegador não anexa arquivos. Salve o arquivo e anexe manualmente na rede desejada.';
     $('shareModal').hidden=false;
   }
 
   document.querySelectorAll('.social button').forEach(function(b){
-    b.addEventListener('click',function(){
+    b.addEventListener('click',async function(){
       var net=b.getAttribute('data-net');
+      if(net!=='clipboard'&&await shareWithFile()){$('shareModal').hidden=true;return;}
       if(net==='clipboard'){
         if(resultKind==='photo'&&window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){
           navigator.clipboard.write([new ClipboardItem({'image/png':resultBlob})])
@@ -1026,7 +1043,9 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
   $('shareOpen').addEventListener('click',openShare);
   $('shareClose').addEventListener('click',function(){$('shareModal').hidden=true;});
   $('shareModal').addEventListener('click',function(e){if(e.target===$('shareModal'))$('shareModal').hidden=true;});
-  $('shareNative').addEventListener('click',function(){if(!shareFile())status('Compartilhamento com arquivo não disponível. Use um botão de rede abaixo.',true);});
+  $('shareNative').addEventListener('click',async function(){
+    if(!(await shareWithFile()))status('Este navegador não anexa arquivos. Use “Copiar” ou “Salvar arquivo”.',true);
+  });
   ['camPhotoInput','camVideoInput','galleryInput'].forEach(function(id){$(id).addEventListener('change',handleFile);});
   $('sb').addEventListener('input',function(){edit.b=Number(this.value);scheduleEdit();});
   $('sc').addEventListener('input',function(){edit.c=Number(this.value);scheduleEdit();});
@@ -1089,6 +1108,7 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
   if('serviceWorker' in navigator&&location.protocol!=='file:'){
     window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});
   }
+  if(isIOS()||isAndroid())$('download').textContent='Salvar na galeria';
   checkCompat();
 })();
 </script>
