@@ -899,17 +899,39 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
     return (v===undefined||v===null||isNaN(Number(v)))?fallback:Math.max(0,Math.round(Number(v)));
   }
 
+  async function directDoseAI(info){
+    try{
+      var prompt='Você é um piscineiro profissional. Profundidade padrão 1,30 m. '+
+        'Regra: água azul/cristalina já limpa usa SOMENTE cloro, sem barrilha nem sulfato, para economizar tempo e dinheiro. '+
+        'Referência por m³: azul (cloro 2,barrilha 0,sulfato 0); turva (4,8,5); verde (8,10,5); escura (8,20,40). '+
+        'Dados: '+info.liters+' litros ('+info.m3+' m³). Cor detectada pela foto: '+info.colorLabel+
+        '. RGB médio da foto: '+JSON.stringify(waterRgb)+'. Sugestão local: cloro '+info.cloro+' g, barrilha '+
+        info.barrilha+' g, sulfato '+info.sulfato+' g. '+
+        'Responda APENAS JSON: {"color":"azul|turva|verde|escura","reason":"curto","cloro":número,'+
+        '"barrilha":número,"sulfato":número,"text":"passo a passo em português, até 500 caracteres, sempre em gramas"}.';
+      var r=await fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({model:'openai',messages:[{role:'user',content:prompt}],temperature:0})});
+      if(!r.ok)return null;
+      var j=await r.json();
+      var t=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'';
+      t=t.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'').trim();
+      return JSON.parse(t);
+    }catch(e){return null;}
+  }
+
   async function aiDoseResult(info){
+    var result=null;
     if(location.protocol==='http:'||location.protocol==='https:'){
       try{
         var body={liters:info.liters,m3:info.m3,color:info.colorLabel,rgb:waterRgb,
           cloro:info.cloro,barrilha:info.barrilha,sulfato:info.sulfato};
         if(waterData)body.image=waterData;
         var r=await fetch('/api/dose',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-        if(r.ok){var j=await r.json();if(j&&!j.fallback&&j.text)return j;}
+        if(r.ok){var j=await r.json();if(j&&!j.fallback&&j.text)result=j;}
       }catch(e){}
     }
-    return {text:localDoseText(info)};
+    if(!result)result=await directDoseAI(info);
+    return result||{text:localDoseText(info)};
   }
 
   async function calculateDose(){
