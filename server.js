@@ -82,81 +82,11 @@ async function handleAI(req, res) {
   }
 }
 
-async function handleDose(req, res) {
-  const config = aiConfig();
-
-  let b = {};
-  try { b = JSON.parse(await readBody(req)); }
-  catch (e) { sendJson(res, 400, { error: 'Pedido inválido' }); return; }
-
-  const system = 'Você é um piscineiro profissional experiente do dia a dia. ' +
-    'Você recebe a análise da cor da água feita pela foto (RGB médio), o volume em litros e uma sugestão de doses. ' +
-    'Ajuste cloro, barrilha e sulfato de alumínio, sempre em GRAMAS. ' +
-    'Regra de ouro: água já limpa e azul usa SOMENTE cloro — não decante, não gaste tempo nem dinheiro à toa. ' +
-    'Se houver metais (água verde ou azul transparente), NÃO use cloro: use peróxido e sequestrante de metais. ' +
-    'Profundidade padrão: 1,30 m. Referência por m³: azul/cristalina (cloro 2, barrilha 0, sulfato 0); ' +
-    'turva/leitosa (cloro 4, barrilha 8, sulfato 5); verde (cloro 8, barrilha 10, sulfato 5); ' +
-    'escura/lamosa (cloro 8, barrilha 20, sulfato 40). ' +
-    'Responda APENAS JSON: {"color":"azul|turva|verde|escura","reason":"curto",' +
-    '"cloro":número,"barrilha":número,"sulfato":número,"text":"passo a passo em português, máximo 600 caracteres, em gramas"}. ' +
-    'Nunca misture produtos no mesmo balde e lembre de conferir o rótulo.';
-
-  // IA gratuita, sem chave e sem limite de uso (Pollinations): recebe a análise da foto.
-  if (!config.apiKey) {
-    try {
-      const prompt = system + '\n\nDados reais: volume ' + b.liters + ' litros (' + b.m3 + ' m³). ' +
-        'Cor detectada pela foto: ' + b.color + '. RGB médio da foto: ' + JSON.stringify(b.rgb || []) + '. ' +
-        'Sugestão local: cloro ' + b.cloro + ' g, barrilha ' + b.barrilha + ' g, sulfato ' + b.sulfato + ' g. ' +
-        'Responda APENAS o JSON pedido, sem texto antes ou depois.';
-      const fr = await fetch('https://text.pollinations.ai/openai', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: 'openai', messages: [{ role: 'user', content: prompt }], temperature: 0 })
-      });
-      if (fr.ok) {
-        const fj = await fr.json();
-        let t = (fj.choices && fj.choices[0] && fj.choices[0].message && fj.choices[0].message.content) || '';
-        t = t.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
-        try { sendJson(res, 200, JSON.parse(t)); }
-        catch (e) { sendJson(res, 200, { text: t.slice(0, 600) }); }
-        return;
-      }
-    } catch (e) { /* cai para a tabela local */ }
-    sendJson(res, 200, { fallback: true, error: 'IA gratuita indisponível' });
-    return;
-  }
-
-  try {
-    const content = [
-      { type: 'text', text: 'Volume: ' + b.liters + ' litros (' + b.m3 + ' m³). Cor sugerida: ' + b.color +
-        '. Sugestão: cloro ' + b.cloro + ' g, barrilha ' + b.barrilha + ' g, sulfato ' + b.sulfato + ' g. Analise a foto e corrija se preciso.' }
-    ];
-    if (b.image && /^data:image\//.test(b.image)) {
-      content.push({ type: 'image_url', image_url: { url: b.image, detail: 'low' } });
-    }
-    const r = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + config.apiKey },
-      body: JSON.stringify({
-        model: config.model || 'gpt-4o-mini',
-        temperature: 0,
-        messages: [{ role: 'system', content: system }, { role: 'user', content: content }]
-      })
-    });
-    if (!r.ok) { sendJson(res, 200, { fallback: true, error: 'IA indisponível (' + r.status + ')' }); return; }
-    const data = await r.json();
-    let text = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
-    text = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
-    const result = JSON.parse(text);
-    sendJson(res, 200, result);
-  } catch (e) {
-    sendJson(res, 200, { fallback: true, error: e.message });
-  }
-}
-
 // Fila de geração: o provedor gratuito permite 1 imagem a cada 45s.
 // O servidor espera em segundo plano e o app acompanha o progresso sem erro de tempo limite.
 const jobs = new Map();
 let lastGenAt = 0;
+let generationQueue = Promise.resolve();
 
 async function generateImageBuffer(prompt, w, h) {
   let buf = null;
@@ -192,7 +122,9 @@ async function processJob(id, prompt, w, h) {
   if (!job) return;
   try {
     job.status = 'working';
-    const buf = await generateImageBuffer(prompt, w, h);
+    const task = generationQueue.then(() => generateImageBuffer(prompt, w, h));
+    generationQueue = task.then(() => undefined, () => undefined);
+    const buf = await task;
     if (buf) { job.data = buf; job.status = 'done'; }
     else { job.status = 'error'; job.error = 'Não foi possível gerar a imagem.'; }
   } catch (e) {
@@ -237,11 +169,6 @@ function handleImageResult(req, res) {
 
 function handler(req, res) {
   const apiPath = req.url ? req.url.split('?')[0] : '';
-  if (apiPath === '/api/dose') {
-    if (req.method !== 'POST') { sendJson(res, 405, { error: 'Use POST' }); return; }
-    handleDose(req, res);
-    return;
-  }
   if (apiPath === '/api/image/start') {
     if (req.method !== 'POST') { sendJson(res, 405, { error: 'Use POST' }); return; }
     handleImageStart(req, res);
@@ -257,9 +184,13 @@ function handler(req, res) {
 
   let urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
   if (urlPath === '/') urlPath = '/index.html';
-  const file = path.join(root, path.normalize(urlPath).replace(/^([.][.][\\/])+/, ''));
-
-  if (!file.startsWith(root)) { res.writeHead(403).end('Acesso negado'); return; }
+  const relativePath = path.normalize(urlPath).replace(/^[/\\]+/, '');
+  const file = path.resolve(root, relativePath);
+  const relative = path.relative(root, file);
+  if (relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) {
+    res.writeHead(403).end('Acesso negado');
+    return;
+  }
 
   fs.readFile(file, (err, data) => {
     if (err) {

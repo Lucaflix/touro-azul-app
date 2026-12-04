@@ -12,11 +12,10 @@ O carimbo aparece **ao vivo na tela** e fica **gravado na foto e no vídeo** fin
 
 - 📷 Foto e 🎥 vídeo pela câmera ao vivo ou pela câmera nativa do celular
 - ✏️ **Editor de foto embutido**: brilho, contraste, saturação, cortes (1:1, 4:5, 9:16, 16:9), girar 90°, espelhar e desfazer
-- 🎤 **Assistente de edição por voz/IA (especializado em piscinas)**: entende comandos como “deixa a água mais azul”, “tira o verde”, “faz para o story”, “preto e branco”, “gira 180°”, “mais quente”, “sépia”, “espelhar” e muito mais. Funciona com interpretação local (sem chave) e, opcionalmente, com ChatGPT com memória do ramo de limpeza de piscinas
-- ✨ **Gerar foto e vídeo por IA**: escreva ou fale a cena (“piscina azul limpa ao entardecer”). A imagem é criada por IA gratuita (Pollinations, sem chave) e o vídeo é animado a partir de cenas geradas, com carimbo e áudio/gravação no arquivo
+- 🎤 **Assistente de edição por voz/IA (especializado em piscinas)**: entende comandos como “deixa a água mais azul”, “tira o verde”, “faz para o story”, “preto e branco”, “gira 180°”, “mais quente”, “sépia”, “espelhar” e muito mais. A edição básica funciona localmente; o chat pode usar um serviço externo, sujeito a disponibilidade e limites.
+- ✨ **Gerar foto por IA**: escreva ou fale a cena (“piscina azul limpa ao entardecer”). O serviço externo pode aplicar limites temporários. O comando de vídeo cria um clipe curto com movimento digital a partir de uma imagem; não é síntese generativa de vídeo.
 - 📤 **Compartilhar em todas as redes**: botão que abre a lista de apps do celular (WhatsApp, Telegram, Instagram, Facebook, X, TikTok, e-mail) com o arquivo anexo, além de atalhos para cada rede e copiar imagem
-- ✅ **Verificação de compatibilidade** com iPhone, Android e computador, mostrada no próprio app
-- 💧 **Aba Dosagem**: informe largura e comprimento, tire uma foto da água e a IA (gratuita, sem chave) devolve quantos **gramas** de cloro, barrilha e sulfato de alumínio usar. Profundidade padrão de 1,30 m. Se a água já estiver limpa, usa **somente cloro** — sem decantar, economizando tempo e dinheiro
+- 💧 **Aba Dosagem**: calcula volume para piscina retangular com profundidade estimada de 1,30 m. A foto faz apenas triagem visual; as doses são calculadas pela dose do rótulo informada pelo usuário (g/10.000 L), arredondada para cima em blocos de 50 g. Sem rótulo, não inventa dose. Suspeita visual de metais é sinalizada, mas não tratada como diagnóstico. A imagem não mede cloro, pH, alcalinidade ou metais.
 - 💾 Salvar arquivo (PNG para fotos, WebM/MP4 para vídeos)
 - 📲 Instalável como app na tela de início (PWA)
 
@@ -50,7 +49,11 @@ O microfone e o campo de texto já funcionam com interpretação local, sem chav
 
 Se não houver chave, o app usa automaticamente o interpretador local. **Não coloque a chave em um site público sem proteger o endpoint `/api/ai`.**
 
-O arquivo `ai-memory.json` guarda o contexto do negócio (Touro Azul Solutions, Piscineiro, telefone, estilo de água e exemplos). Ao iniciar, `ai-training.js` carrega esse contexto em segundo plano e, quando a API responde, novos pedidos aprendidos são salvos no arquivo — sem treinar pesos do modelo, apenas mantendo memória e exemplos para o prompt.
+O arquivo `ai-memory.json` guarda o contexto do negócio (Touro Azul Solutions, Piscineiro, telefone, estilo de água e exemplos). Ao iniciar, `ai-training.js` carrega esse contexto em segundo plano e, quando a API configurada responde, novos pedidos podem ser salvos como exemplos — isso é memória de prompt, não treinamento dos pesos do modelo. O chat oferece orientação local imediatamente; respostas externas podem demorar ou ter limites de uso.
+
+## Dosagem e segurança
+
+A foto serve somente como triagem visual: pode indicar água verde/azul, mas não confirma metais nem mede cloro livre, pH ou alcalinidade. O app calcula o volume e só calcula gramas quando a dose por 10.000 L é copiada do rótulo do produto. O arredondamento em blocos de 50 g é uma preferência operacional; confira se é compatível com o rótulo e o tamanho da piscina. Nunca misture produtos e use um kit de teste. A IA não prescreve uma dose com base somente na foto.
 
 ## Link público para compartilhar
 
@@ -73,7 +76,7 @@ O comando mostra um endereço `https://....trycloudflare.com` que pode ser envia
 | Compartilhar arquivo | Sim (Chrome 128+) | Sim (iOS 12.2+) | Limitado |
 | Instalar como app | Sim | Adicionar à Tela de Início | Sim |
 
-O app mostra essa checagem em tempo real na seção **Compatibilidade com iPhone**.
+O navegador precisa permitir câmera/GPS e pode solicitar permissões.
 
 ## Arquivos
 
