@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Touro Azul — Fotos e Vídeos</title>
+<meta name="theme-color" content="#0a265c">
+<meta name="description" content="Tire fotos e grave vídeos com data, hora, logo e telefone da Touro Azul Solutions. Edite por voz e compartilhe nas redes.">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Touro Azul">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&display=swap">
+<style>
+:root{
+  --navy:#0a265c; --navy2:#062046; --cyan:#17a8d8; --cyan2:#5ad2f0;
+  --bg:#eef3f7; --surface:#fff; --ink:#12243c; --muted:#5d7085; --line:#cfdae4;
+  --danger:#d93a3a; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#071224;--surface:#10233d;--ink:#eaf2f8;--muted:#9bb0c4;--line:#263f5c;color-scheme:dark}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45;-webkit-tap-highlight-color:transparent}
+header{background:linear-gradient(135deg,var(--navy),#0d3f86);color:#fff;padding:16px 16px 18px;display:flex;gap:12px;align-items:center;box-shadow:0 4px 18px #06204630}
+header img{width:56px;height:56px;flex:none;filter:drop-shadow(0 2px 6px #0006)}
+header h1{font-size:25px;font-weight:800;margin:0;letter-spacing:-.02em;line-height:1.1}
+header p{margin:3px 0 0;color:#bfe6f7;font-size:13px;font-weight:500}
+.hdr-mic{margin-left:auto;flex:none;width:42px;height:42px;border-radius:50%;background:#ffffff22;border:1px solid #ffffff55;color:#fff;font-size:19px;padding:0;display:flex;align-items:center;justify-content:center}
+.hdr-mic.listening{background:#e53935}
+main{max-width:620px;margin:0 auto;padding:18px 14px 44px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px #0a265c0d}
+h2{font-size:17px;margin:0 0 10px;font-weight:700}
+p.sub{margin:0 0 14px;color:var(--muted);font-size:14px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:13px 16px;font-weight:700;font-size:16px;transition:.15s}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.primary{background:var(--cyan);color:#04243a;width:100%;box-shadow:0 3px 10px #17a8d845}
+.primary:hover{filter:brightness(1.06)}
+.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line);width:100%;display:block;text-align:center;font-size:15px}
+.ghost:hover{border-color:var(--cyan)}
+.danger{background:var(--danger);color:#fff;width:100%}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+#status{margin:10px 2px;min-height:20px;font-size:14px;color:var(--muted)}
+#status.err{color:var(--danger);font-weight:600}
+.cam-wrap{background:#000;border-radius:14px;overflow:hidden;margin-bottom:14px;box-shadow:0 6px 20px #06204633}
+canvas#stage{display:block;width:100%;height:auto;background:#000}
+video#video{display:none}
+.cam-inner{position:relative}
+.live{position:absolute;top:10px;right:10px;background:#e53935;color:#fff;font-size:11px;font-weight:800;letter-spacing:.08em;padding:5px 9px;border-radius:20px;pointer-events:none}
+.bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;background:#06142a}
+.bar button{padding:11px;font-size:14px;background:#12315c;color:#dcefff;border:1px solid #23518b}
+.bar button.on{background:var(--cyan);color:#04243a;border-color:var(--cyan)}
+.shutter{width:100%;border-radius:0;padding:16px;background:var(--cyan);color:#04243a;font-size:17px;font-weight:800}
+.shutter.video{background:#ffc83d;color:#3a2600}
+.cam-foot{padding:10px;background:#06142a;display:grid;gap:8px}
+.cam-foot .ghost{background:#12315c;color:#dcefff;border-color:#23518b}
+#recInfo{color:#ffc83d;font-weight:700;text-align:center;margin:0;font-size:14px}
+#result img,#result video{width:100%;border-radius:10px;display:block;background:#000}
+#result video{max-height:65vh}
+#install{margin-bottom:12px}
+small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
+.editor{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.editor h3{font-size:15px;margin:0 0 4px}
+.editor label.sl{display:block;font-size:13px;color:var(--muted);margin:8px 0 2px;font-weight:600}
+.editor input[type=range]{width:100%;accent-color:var(--cyan)}
+.editor .btn-row{margin-top:10px}
+.editor select,.editor input[type=text]{width:100%;font:inherit;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.airow{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-top:14px}
+.airow input{min-width:0}
+.airow button{width:auto;padding:10px 12px;white-space:nowrap}
+.airow button.listening{background:#e53935;color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.65}}
+#aiMsg{min-height:20px;margin:8px 0 0;font-size:13px;color:var(--muted)}
+.ai-hint{font-size:12px;color:var(--muted);margin-top:4px}
+.modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px;z-index:99}
+.modal-box{background:var(--surface);border-radius:16px;padding:18px;width:100%;max-width:440px;max-height:90vh;overflow:auto;box-shadow:0 20px 50px #0008}
+.modal-box h2{margin-bottom:6px}
+.social{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.social button{padding:10px 4px;font-size:11px;font-weight:700;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.social button span{font-size:22px;line-height:1}
+.social button:hover{border-color:var(--cyan);color:var(--cyan)}
+.caption{font-size:13px;color:var(--muted);background:var(--bg);border-radius:8px;padding:9px;margin:8px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.webp" alt="Logo Touro Azul">
+  <div>
+    <h1>Touro Azul</h1>
+    <p>Fotos e vídeos com carimbo da empresa</p>
+  </div>
+  <button id="headerMic" class="hdr-mic" title="Comando de IA por voz">🎤</button>
+</header>
+
+<main>
+  <button id="install" class="ghost" hidden>Instalar o app no celular</button>
+
+  <section class="card" id="startCard">
+    <h2>Pronto para registrar?</h2>
+    <p class="sub">A data, a hora, o dia, o ano, a logo e o telefone aparecem na tela e ficam gravados na foto ou no vídeo.</p>
+    <button id="openCam" class="primary">Abrir câmera (ao vivo)</button>
+    <div class="btn-row">
+      <label class="ghost" for="camPhotoInput">📷 Foto (câmera nativa)</label>
+      <label class="ghost" for="camVideoInput">🎥 Vídeo (câmera nativa)</label>
+    </div>
+    <div class="btn-row">
+      <label class="ghost" for="galleryInput">🖼️ Escolher da galeria</label>
+      <button id="helpBtn" class="ghost">Como usar</button>
+    </div>
+    <input id="camPhotoInput" type="file" accept="image/*" capture="environment" hidden>
+    <input id="camVideoInput" type="file" accept="video/*" capture="video" hidden>
+    <input id="galleryInput" type="file" accept="image/*,video/*" hidden>
+    <small class="note">No celular (iPhone ou Android), os botões da câmera nativa funcionam mesmo sem HTTPS. A câmera ao vivo exige HTTPS.</small>
+  </section>
+
+  <section class="cam-wrap" id="camWrap" hidden>
+    <div class="cam-inner">
+      <canvas id="stage"></canvas>
+      <video id="video" playsinline muted autoplay></video>
+      <span class="live" id="liveBadge">AO VIVO</span>
+    </div>
+    <div class="bar">
+      <button id="modePhoto" class="on">📷 Foto</button>
+      <button id="modeVideo">🎥 Vídeo</button>
+    </div>
+    <button id="capture" class="shutter">Tirar foto</button>
+    <button id="stop" class="danger" hidden>Parar gravação</button>
+    <div class="cam-foot">
+      <p id="recInfo" hidden></p>
+      <button id="closeCam" class="ghost">Fechar câmera</button>
+    </div>
+  </section>
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <section class="card" id="result" hidden>
+    <h2>Última captura</h2>
+    <img id="photoResult" alt="Foto com carimbo">
+    <video id="videoResult" controls playsinline></video>
+
+    <div class="editor" id="editor" hidden>
+      <h3>✏️ Editar foto</h3>
+      <p class="sub">Os ajustes aparecem na foto e já ficam gravados no arquivo final.</p>
+      <div class="airow">
+        <input type="text" id="aiTxt" placeholder="Ex.: deixa mais clara e corta quadrada" aria-label="Pedido de edição">
+        <button id="aiMic" class="ghost" title="Falar o pedido">🎤</button>
+        <button id="aiGo" class="primary">Aplicar IA</button>
+      </div>
+      <p class="ai-hint">Fale ou escreva o que você quer. Ex.: “deixa mais clara, corta quadrada e gira 90”.</p>
+      <p id="aiMsg"></p>
+      <label class="sl" for="sb">Brilho</label><input type="range" id="sb" min="-100" max="100" value="0">
+      <label class="sl" for="sc">Contraste</label><input type="range" id="sc" min="-100" max="100" value="0">
+      <label class="sl" for="ss">Cor / saturação</label><input type="range" id="ss" min="-100" max="100" value="0">
+      <label class="sl" for="crop">Corte</label>
+      <select id="crop">
+        <option value="orig">Sem corte</option>
+        <option value="1:1">Quadrado 1:1</option>
+        <option value="4:5">Retrato 4:5</option>
+        <option value="9:16">Story 9:16</option>
+        <option value="16:9">Paisagem 16:9</option>
+      </select>
+      <div class="btn-row">
+        <button id="rot" class="ghost">⟳ Girar 90°</button>
+        <button id="flipEdit" class="ghost">⇄ Espelhar</button>
+      </div>
+      <div class="btn-row">
+        <button id="resetEdit" class="ghost">Desfazer edição</button>
+        <button id="doneEdit" class="primary">Concluir</button>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button id="download" class="primary">Salvar arquivo</button>
+      <button id="shareOpen" class="ghost">Compartilhar</button>
+    </div>
+  </section>
+
+  <p style="text-align:center;color:var(--muted);font-size:12px;margin:22px 0 0">
+    Touro Azul Solutions • Piscineiro • Lucas Daniel • 62 99434-3085
+  </p>
+</main>
+
+<div class="modal" id="shareModal" hidden>
+  <div class="modal-box">
+    <h2>Compartilhar nas redes</h2>
+    <p class="sub">No celular, use o primeiro botão para abrir a lista completa de apps e anexar o arquivo automaticamente.</p>
+    <div class="caption" id="captionText"></div>
+    <button id="shareNative" class="primary">📤 Compartilhar (todas as redes)</button>
+    <div class="social">
+      <button data-net="whatsapp"><span>💬</span>WhatsApp</button>
+      <button data-net="telegram"><span>✈️</span>Telegram</button>
+      <button data-net="instagram"><span>📸</span>Instagram</button>
+      <button data-net="facebook"><span>📘</span>Facebook</button>
+      <button data-net="x"><span>🐦</span>X / Twitter</button>
+      <button data-net="tiktok"><span>🎵</span>TikTok</button>
+      <button data-net="email"><span>✉️</span>E-mail</button>
+      <button data-net="clipboard"><span>📋</span>Copiar</button>
+    </div>
+    <p class="note" id="shareNote">Em redes que não recebem arquivo pelo navegador, salve a imagem/vídeo e anexe na publicação.</p>
+    <button id="shareClose" class="ghost" style="margin-top:12px">Fechar</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $=function(id){return document.getElementById(id);};
+  var video=$('video'), canvas=$('stage'), ctx=canvas.getContext('2d');
+  var origCanvas=document.createElement('canvas'), editCanvas=document.createElement('canvas');
+  var logo=new Image(); logo.src='logo.webp';
+  var PHONE='62 99434-3085';
+  var CAPTION='Piscina limpa e tratada pela Touro Azul Solutions • Piscineiro • '+PHONE;
+  var mediaStream=null, fileUrl=null, raf=0, drawing=false;
+  var recorder=null, chunks=[], recording=false, recStart=0, recTimer=0;
+  var resultBlob=null, resultUrl=null, resultKind=null;
+  var mode='photo', installEvent=null, editTimer=0, editing=false;
+  var photoWhen=new Date();
+  var edit={b:0,c:0,s:0,rot:0,flip:false,crop:'orig',sepia:0,warm:0,green:0,invert:false};
+  var filterOK=(function(){var c=document.createElement('canvas').getContext('2d');c.filter='blur(1px)';return c.filter&&c.filter!=='none';})();
+
+  function status(msg,err){var el=$('status');el.textContent=msg||'';el.className=err?'err':'';}
+  function fmt(d,opt){try{return new Intl.DateTimeFormat('pt-BR',opt).format(d).toUpperCase();}catch(e){return d.toLocaleDateString('pt-BR',opt).toUpperCase();}}
+  function isIOS(){return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
+  function isAndroid(){return /Android/i.test(navigator.userAgent);}
+  function osName(){return isIOS()?'iPhone / iPad':isAndroid()?'Android':'Computador';}
+
+  /* ---------- carimbo ---------- */
+  function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+
+  function drawStamp(c,w,h,when){
+    var s=Math.max(13,Math.min(w,h)*0.026);
+    var pad=Math.round(s*1.15);
+    var logoOn=true, dateOn=true, phoneOn=true;
+    c.save(); c.textBaseline='middle';
+
+    if(logoOn && logo.complete && logo.naturalWidth){
+      var ls=Math.round(Math.min(w,h)*0.15), lx=pad, ly=pad;
+      c.font='800 '+Math.round(s*1.5)+'px Barlow, Arial, sans-serif';
+      var tw1=c.measureText('TOURO AZUL').width;
+      c.font='600 '+Math.round(s*0.72)+'px Barlow, Arial, sans-serif';
+      var tw2=c.measureText('SOLUTIONS • PISCINEIRO').width;
+      c.font='700 '+Math.round(s*0.82)+'px Barlow, Arial, sans-serif';
+      var tw3=phoneOn?c.measureText('TEL: '+PHONE).width:0;
+      var textW=Math.max(tw1,tw2,tw3);
+      var pw=Math.ceil(ls+pad*0.7+textW+pad*1.5), ph=Math.ceil(ls+pad*0.7);
+      c.fillStyle='rgba(4,20,44,0.72)';
+      roundRect(c,lx,ly,pw,ph,Math.round(s*0.5)); c.fill();
+      c.strokeStyle='rgba(90,210,240,0.85)'; c.lineWidth=Math.max(1,s*0.07);
+      roundRect(c,lx,ly,pw,ph,Math.round(s*0.5)); c.stroke();
+      c.drawImage(logo,lx+pad*0.35,ly+pad*0.35,ls,ls);
+      var tx=lx+pad*0.35+ls+pad*0.7, ty=ly+ph*0.30;
+      c.textAlign='left';
+      c.fillStyle='#ffffff'; c.font='800 '+Math.round(s*1.5)+'px Barlow, Arial, sans-serif';
+      c.fillText('TOURO AZUL',tx,ty-s*0.75);
+      c.fillStyle='#7fe0f7'; c.font='600 '+Math.round(s*0.72)+'px Barlow, Arial, sans-serif';
+      c.fillText('SOLUTIONS • PISCINEIRO',tx,ty+s*0.20);
+      if(phoneOn){
+        c.fillStyle='#ffffff'; c.font='700 '+Math.round(s*0.82)+'px Barlow, Arial, sans-serif';
+        c.fillText('TEL: '+PHONE,tx,ty+s*1.25);
+      }
+    }else if(phoneOn){
+      c.fillStyle='rgba(4,20,44,0.72)';
+      roundRect(c,pad,pad,Math.round(s*4.5),Math.round(s*2),Math.round(s*0.4)); c.fill();
+      c.fillStyle='#fff'; c.textAlign='left';
+      c.font='700 '+Math.round(s*0.82)+'px Barlow, Arial, sans-serif';
+      c.fillText('TEL: '+PHONE,pad*1.5,pad+s);
+    }
+
+    if(dateOn){
+      var d=when||new Date();
+      var data=fmt(d,{day:'2-digit',month:'2-digit',year:'numeric'});
+      var hora=fmt(d,{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+      var dia=fmt(d,{weekday:'long'});
+      var porExtenso=fmt(d,{day:'2-digit',month:'long',year:'numeric'});
+      var line1=dia+' • '+porExtenso, line2='DATA: '+data+'    HORA: '+hora;
+      var fs=Math.round(s*1.55), fs2=Math.round(s*1.3);
+      c.font='800 '+fs+'px Barlow, Arial, sans-serif'; var maxw=c.measureText(line1).width;
+      c.font='700 '+fs2+'px Barlow, Arial, sans-serif'; maxw=Math.max(maxw,c.measureText(line2).width);
+      var bh=fs+fs2+pad*1.9, bw=Math.min(w,Math.ceil(maxw+pad*2.8));
+      var bx=Math.round((w-bw)/2), by=h-bh-pad;
+      c.fillStyle='rgba(4,20,44,0.82)'; roundRect(c,bx,by,bw,bh,Math.round(s*0.6)); c.fill();
+      c.strokeStyle='rgba(90,210,240,0.85)'; c.lineWidth=Math.max(1,s*0.08);
+      roundRect(c,bx,by,bw,bh,Math.round(s*0.6)); c.stroke();
+      c.textAlign='center';
+      c.fillStyle='#ffffff'; c.font='800 '+fs+'px Barlow, Arial, sans-serif';
+      c.fillText(line1,w/2,by+pad*0.9+fs/2);
+      c.fillStyle='#7fe0f7'; c.font='700 '+fs2+'px Barlow, Arial, sans-serif';
+      c.fillText(line2,w/2,by+pad*0.9+fs+fs2/2+s*0.2);
+    }
+    c.restore();
+  }
+
+  function shouldMirror(){
+    if(!mediaStream) return false;
+    var t=mediaStream.getVideoTracks()[0];
+    return !!(t&&t.getSettings&&t.getSettings().facingMode==='user');
+  }
+
+  function drawFrame(when){
+    if(!canvas.width||!canvas.height) return;
+    var w=canvas.width,h=canvas.height;
+    ctx.save();
+    if(shouldMirror()){ctx.translate(w,0);ctx.scale(-1,1);}
+    ctx.drawImage(video,0,0,w,h);
+    ctx.restore();
+    drawStamp(ctx,w,h,when);
+    if(recording){
+      var s=Math.max(10,Math.min(w,h)*0.02), sec=Math.floor((Date.now()-recStart)/1000);
+      ctx.fillStyle='#e53935';ctx.beginPath();ctx.arc(w-s*2.6,s*2.4,s*0.6,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='middle';
+      ctx.font='700 '+s+'px Barlow, Arial, sans-serif';
+      ctx.fillText('REC '+String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0'),w-s*2.0,s*2.4);
+    }
+  }
+
+  function loop(){
+    if(!drawing)return;
+    if(!editing){try{drawFrame();}catch(e){}}
+    raf=requestAnimationFrame(loop);
+  }
+  function startDrawing(){if(drawing)return;drawing=true;loop();}
+  function stopDrawing(){drawing=false;cancelAnimationFrame(raf);}
+
+  /* ---------- editor de foto ---------- */
+  function cropRect(ow,oh,crop){
+    var ar={'1:1':1,'4:5':4/5,'9:16':9/16,'16:9':16/9}[crop];
+    if(!ar) return {x:0,y:0,w:ow,h:oh};
+    var w=ow,h=ow/ar;
+    if(h>oh){h=oh;w=oh*ar;}
+    return {x:(ow-w)/2,y:(oh-h)/2,w:w,h:h};
+  }
+
+  function manualFilter(c,w,h){
+    var idata;
+    try{idata=c.getImageData(0,0,w,h);}catch(e){return;}
+    var d=idata.data, b=edit.b, co=edit.c, sa=1+edit.s/100;
+    var cf=(259*(co+255))/(255*(259-co));
+    var sp=edit.sepia/100, wk=edit.warm/100, gk=edit.green/100;
+    for(var i=0;i<d.length;i+=4){
+      var r=d[i]+b*2.55, g=d[i+1]+b*2.55, bl=d[i+2]+b*2.55;
+      r=cf*(r-128)+128; g=cf*(g-128)+128; bl=cf*(bl-128)+128;
+      var gy=0.299*r+0.587*g+0.114*bl;
+      r=gy+sa*(r-gy); g=gy+sa*(g-gy); bl=gy+sa*(bl-gy);
+      if(sp>0){
+        var sr=0.393*r+0.769*g+0.189*bl, sg=0.349*r+0.686*g+0.168*bl, sbl=0.272*r+0.534*g+0.131*bl;
+        r=r+(sr-r)*sp; g=g+(sg-g)*sp; bl=bl+(sbl-bl)*sp;
+      }
+      if(wk){r+=wk*40;bl-=wk*40;}
+      if(gk){g+=gk*40;}
+      if(edit.invert){r=255-r;g=255-g;bl=255-bl;}
+      d[i]=r<0?0:r>255?255:r; d[i+1]=g<0?0:g>255?255:g; d[i+2]=bl<0?0:bl>255?255:bl;
+    }
+    c.putImageData(idata,0,0);
+  }
+
+  function tintAdjust(c,w,h){
+    var idata;try{idata=c.getImageData(0,0,w,h);}catch(e){return;}
+    var d=idata.data, wk=edit.warm/100, gk=edit.green/100;
+    if(!wk&&!gk)return;
+    for(var i=0;i<d.length;i+=4){
+      var r=d[i]+wk*40, g=d[i+1]+gk*40, bl=d[i+2]-wk*40;
+      d[i]=r<0?0:r>255?255:r; d[i+1]=g<0?0:g>255?255:g; d[i+2]=bl<0?0:bl>255?255:bl;
+    }
+    c.putImageData(idata,0,0);
+  }
+
+  function startEdit(src,when){
+    editing=true;
+    origCanvas.width=src.width;origCanvas.height=src.height;
+    origCanvas.getContext('2d').drawImage(src,0,0);
+    photoWhen=when||new Date();
+    edit={b:0,c:0,s:0,rot:0,flip:false,crop:'orig',sepia:0,warm:0,green:0,invert:false};
+    $('sb').value=0;$('sc').value=0;$('ss').value=0;$('crop').value='orig';
+    $('editor').hidden=false;
+    $('aiMsg').textContent='Foto pronta. Fale ou escreva o que quer editar.';
+    renderEdit(true);
+    status('Foto pronta para edição.');
+  }
+
+  function renderEdit(quiet){
+    if(!editing||!origCanvas.width)return;
+    var r=cropRect(origCanvas.width,origCanvas.height,edit.crop);
+    var sw=Math.round(r.w),sh=Math.round(r.h);
+    if(edit.rot%180===90){var t=sw;sw=sh;sh=t;}
+    if(sw<1||sh<1)return;
+    editCanvas.width=sw;editCanvas.height=sh;
+    var ec=editCanvas.getContext('2d');
+    ec.save();
+    ec.translate(sw/2,sh/2);ec.rotate(edit.rot*Math.PI/180);
+    if(edit.flip)ec.scale(-1,1);
+    if(filterOK){
+      var f='brightness('+(1+edit.b/100)+') contrast('+(1+edit.c/100)+') saturate('+(1+edit.s/100)+')';
+      if(edit.sepia>0)f+=' sepia('+(edit.sepia/100)+')';
+      if(edit.invert)f+=' invert(1)';
+      ec.filter=f;
+    }
+    ec.drawImage(origCanvas,r.x,r.y,r.w,r.h,-r.w/2,-r.h/2,r.w,r.h);
+    ec.restore();
+    if(!filterOK)manualFilter(ec,sw,sh);
+    else if(edit.warm||edit.green)tintAdjust(ec,sw,sh);
+    canvas.width=sw;canvas.height=sh;
+    ctx.drawImage(editCanvas,0,0);
+    drawStamp(ctx,sw,sh,photoWhen);
+    canvas.toBlob(function(b){if(b)showResult(b,'photo',quiet);},'image/png');
+  }
+
+  function scheduleEdit(){clearTimeout(editTimer);editTimer=setTimeout(function(){renderEdit(true);},140);}
+
+  function resetEdit(){
+    edit={b:0,c:0,s:0,rot:0,flip:false,crop:'orig',sepia:0,warm:0,green:0,invert:false};
+    $('sb').value=0;$('sc').value=0;$('ss').value=0;$('crop').value='orig';
+    renderEdit(false);
+  }
+
+  /* ---------- assistente de edição (voz + IA) ---------- */
+  function clamp(n){n=Number(n)||0;return n<-100?-100:n>100?100:n;}
+
+  function parseLocalCommand(text){
+    var t=(text||'').toLowerCase(), out={}, msg=[];
+    function has(words){for(var i=0;i<words.length;i++)if(t.indexOf(words[i])>-1)return true;return false;}
+    function num(re){var m=t.match(re);return m?Math.max(-100,Math.min(100,parseInt(m[1],10))):null;}
+
+    var b=num(/brilho\s*(?:em\s*)?([+-]?\d{1,3})/), c=num(/contraste\s*(?:em\s*)?([+-]?\d{1,3})/);
+    var s=num(/(?:saturação|saturacao|cor)\s*(?:em\s*)?([+-]?\d{1,3})/);
+    var sp=num(/s[ée]pia\s*(?:em\s*)?(\d{1,3})/);
+    var rotNum=(t.match(/gir(?:ar|e|a)\s*(?:para\s*(?:a\s*)?(?:esquerda|direita)\s*)?(\d{1,3})/)||[])[1];
+
+    if(b!==null){out.b=b;msg.push('brilho '+b);}
+    else if(has(['mais clara','mais claro','clarear','aclarar','aumentar brilho','mais brilhante','mais luz','iluminar','clareza'])){out.b=45;msg.push('mais clara');}
+    else if(has(['mais escura','mais escuro','escurecer','menos brilho','reduzir brilho','abaixar o brilho'])){out.b=-45;msg.push('mais escura');}
+
+    if(c!==null){out.c=c;msg.push('contraste '+c);}
+    else if(has(['mais contraste','aumentar contraste','reforçar contraste','contraste alto','mais definida','mais nítida','nitidez'])){out.c=40;msg.push('mais contraste');}
+    else if(has(['menos contraste','reduzir contraste','suavizar','contraste baixo','mais suave','macia'])){out.c=-30;msg.push('menos contraste');}
+
+    if(s!==null){out.s=s;msg.push('cor '+s);}
+    else if(has(['preto e branco','preto-e-branco','pb','sem cor','dessaturar','monocromático','monocromatico'])){out.s=-100;msg.push('preto e branco');}
+    else if(has(['mais saturada','mais saturado','aumentar cor','cores mais fortes','vibrante','mais colorida','mais colorido','realçar cores','cores vivas'])){out.s=45;msg.push('mais colorida');}
+    else if(has(['menos saturada','menos cor','cores fracas','apagar as cores','suavizar cores'])){out.s=-40;msg.push('menos colorida');}
+
+    if(has(['água mais azul','agua mais azul','mais azul','realçar azul','realcar azul','azul mais forte','deixar a água azul','deixar a agua azul'])){
+      out.s=45;out.warm=-30;msg.push('água mais azul');
+    }
+    else if(has(['água cristalina','agua cristalina','piscina limpa','mais limpa','limpar a água','limpar a agua','transparente','cristalina'])){
+      out.b=30;if(out.s===undefined)out.s=25;if(out.warm===undefined)out.warm=-20;msg.push('água cristalina');
+    }
+    if(has(['tirar o verde','tira o verde','sem verde','remover verde','água verde','agua verde','verde na água'])){
+      out.green=-60;if(out.s===undefined)out.s=20;msg.push('verde removido');
+    }
+
+    if(sp!==null){out.sepia=sp;msg.push('sépia '+sp);}
+    else if(has(['sépia','sepia','vintage','retrô','retro','envelhecida','tom antigo'])){out.sepia=55;msg.push('sépia');}
+
+    if(has(['mais quente','aquecer','tons quentes','temperatura mais alta','luz quente'])){out.warm=60;msg.push('mais quente');}
+    else if(has(['mais fria','mais frio','esfriar','tons frios','temperatura mais baixa','luz fria'])){out.warm=-60;msg.push('mais fria');}
+
+    if(has(['inverter cores','negativo','cores invertidas','inverter a cor'])){out.invert=true;msg.push('cores invertidas');}
+
+    if(has(['sem corte','remover corte','tirar corte','deixar original','voltar ao tamanho original'])){out.crop='orig';msg.push('sem corte');}
+    else if(has(['quadrado','corta quadrada','corte quadrado','1:1','quadrada'])){out.crop='1:1';msg.push('corte quadrado');}
+    else if(has(['story','9:16','status','vertical','formato story'])){out.crop='9:16';msg.push('story 9:16');}
+    else if(has(['4:5','retrato','formato retrato'])){out.crop='4:5';msg.push('retrato 4:5');}
+    else if(has(['16:9','paisagem','wide','horizontal','formato paisagem'])){out.crop='16:9';msg.push('paisagem 16:9');}
+
+    if(rotNum!==undefined){out.rot=((parseInt(rotNum,10)%360)+360)%360;msg.push('girou '+out.rot+'°');}
+    else if(has(['girar 180','gire 180','gira 180','de cabeça para baixo','inverter verticalmente'])){out.rot=(edit.rot+180)%360;msg.push('girou 180°');}
+    else if(has(['girar para esquerda','gire para esquerda','gira para esquerda','girar à esquerda','girar para a esquerda','giro para esquerda'])){out.rot=(edit.rot+270)%360;msg.push('girou 90° para esquerda');}
+    else if(has(['girar','gire','gira','rodar','giro'])){out.rot=(edit.rot+90)%360;msg.push('girou 90°');}
+
+    if(has(['inverter horizontalmente','espelhar','espelhada','flip','inverter a imagem','inverter imagem'])){out.flip=!edit.flip;msg.push('espelhada');}
+
+    if(has(['desfazer','resetar','limpar edição','voltar ao original','começar de novo','sem edição'])){out.reset=true;msg.push('edição desfeita');}
+
+    return {changes:out,message:msg.length?'Apliquei: '+msg.join(', ')+'.':'Não entendi o pedido. Tente: “deixa mais clara, corta quadrada e gira 90°”.',ok:msg.length>0};
+  }
+
+  function applyAiResult(res){
+    if(!res)return;
+    if(res.reset){resetEdit();$('aiMsg').textContent=res.message||'Edição desfeita.';return;}
+    var ch=res.changes||res;
+    if(typeof ch.b==='number'){edit.b=clamp(ch.b);$('sb').value=edit.b;}
+    if(typeof ch.c==='number'){edit.c=clamp(ch.c);$('sc').value=edit.c;}
+    if(typeof ch.s==='number'){edit.s=clamp(ch.s);$('ss').value=edit.s;}
+    if(typeof ch.green==='number')edit.green=clamp(ch.green);
+    if(typeof ch.sepia==='number')edit.sepia=clamp(ch.sepia);
+    if(typeof ch.warm==='number')edit.warm=clamp(ch.warm);
+    if(typeof ch.invert==='boolean')edit.invert=ch.invert;
+    if(ch.caption)CAPTION=String(ch.caption).slice(0,200);
+    if(ch.crop){edit.crop=ch.crop;$('crop').value=ch.crop;}
+    if(typeof ch.rot==='number')edit.rot=((ch.rot%360)+360)%360;
+    if(typeof ch.flip==='boolean')edit.flip=ch.flip;
+    $('aiMsg').textContent=res.message||'Pedido aplicado.';
+    renderEdit(false);
+  }
+
+  async function applyAI(){
+    var text=$('aiTxt').value.trim();
+    if(!text){$('aiMsg').textContent='Escreva ou fale o que você quer.';return;}
+    var g=detectGeneration(text);
+    if(g){if(g.kind==='video')generateVideoAI(g.prompt);else generatePhotoAI(g.prompt);return;}
+    if(!editing){$('aiMsg').textContent='Tire ou escolha uma foto primeiro.';return;}
+    $('aiMsg').textContent='Aplicando…';
+    var done=false;
+    if(location.protocol==='http:'||location.protocol==='https:'){
+      try{
+        var r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({command:text})});
+        if(r.ok){var j=await r.json();if(!j||!j.fallback){applyAiResult(j);done=true;}}
+      }catch(e){}
+    }
+    if(!done)applyAiResult(parseLocalCommand(text));
+  }
+
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition, recognition=null, listening=false;
+  if(SR){
+    recognition=new SR();
+    recognition.lang='pt-BR';recognition.continuous=false;recognition.interimResults=false;recognition.maxAlternatives=1;
+    recognition.onresult=function(e){
+      var txt=e.results&&e.results[0]&&e.results[0][0]?e.results[0][0].transcript:'';
+      if(txt){$('aiTxt').value=txt;applyAI();}
+      stopListening();
+    };
+    recognition.onerror=function(e){
+      $('aiMsg').textContent='Não consegui ouvir ('+e.error+'). Você pode escrever o pedido.';
+      stopListening();
+    };
+    recognition.onend=function(){stopListening();};
+  }else{
+    $('aiMic').disabled=true;$('aiMic').title='Reconhecimento de voz não suportado neste navegador';
+  }
+  function startListening(){
+    if(!recognition)return;
+    try{recognition.start();listening=true;$('aiMic').classList.add('listening');$('aiMsg').textContent='Ouvindo… fale o pedido.';}
+    catch(e){$('aiMsg').textContent='Não foi possível iniciar o microfone.';}
+  }
+  function stopListening(){
+    listening=false;$('aiMic').classList.remove('listening');
+    try{if(recognition)recognition.stop();}catch(e){}
+  }
+  $('aiMic').addEventListener('click',function(){if(listening)stopListening();else startListening();});
+  $('aiGo').addEventListener('click',applyAI);
+  $('aiTxt').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();applyAI();}});
+
+  /* ---------- geração de foto e vídeo por IA ---------- */
+  var generating=false, genRaf=0;
+
+  function fetchGeneratedImage(prompt,w,h,onProgress){
+    return new Promise(function(resolve,reject){
+      function direct(attempt){
+        if(onProgress)onProgress('Gerando imagem com IA… aguarde '+Math.max(0,45-attempt*15)+'s');
+        var img=new Image();
+        img.crossOrigin='anonymous';
+        img.onload=function(){resolve(img);};
+        img.onerror=function(){
+          if(attempt<2)setTimeout(function(){direct(attempt+1);},46000);
+          else reject(new Error('falha na geração'));
+        };
+        img.src='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+
+          '?width='+w+'&height='+h+'&seed='+Math.floor(Math.random()*999999)+'&nologo=true';
+      }
+      fetch('/api/image/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt,w:w,h:h})})
+        .then(function(r){if(!r.ok)throw new Error('api indisponível');return r.json();})
+        .then(function(j){
+          if(!j.id){reject(new Error(j.error||'falha ao iniciar'));return;}
+          var ticks=0, poll=setInterval(function(){
+            ticks++;
+            if(ticks>80){clearInterval(poll);reject(new Error('tempo esgotado'));return;}
+            fetch('/api/image/status?id='+encodeURIComponent(j.id)).then(function(r){return r.json();}).then(function(s){
+              if(s.status==='done'){
+                clearInterval(poll);
+                var img=new Image();
+                img.onload=function(){resolve(img);};
+                img.onerror=function(){reject(new Error('falha ao carregar imagem'));};
+                img.src='/api/image/result?id='+encodeURIComponent(j.id)+'&t='+Date.now();
+              }else if(s.status==='error'){
+                clearInterval(poll);reject(new Error(s.error||'falha na geração'));
+              }else if(onProgress){
+                onProgress('Gerando imagem com IA… aguarde '+Math.max(0,45-(s.waited||0))+'s');
+              }
+            }).catch(function(){});
+          },2500);
+        }).catch(function(){direct(0);});
+    });
+  }
+
+  async function generatePhotoAI(prompt){
+    prompt=(prompt||'').trim();
+    if(!prompt){status('Diga a cena que você quer gerar.',true);return;}
+    if(generating)return;
+    generating=true;
+    status('Gerando imagem com IA…');
+    try{
+      var img=await fetchGeneratedImage(prompt,1024,576,function(msg){status(msg);});
+      var src=document.createElement('canvas');
+      src.width=Math.round(img.naturalWidth*0.96);src.height=Math.round(img.naturalHeight*0.94);
+      src.getContext('2d').drawImage(img,0,0,src.width,src.height,0,0,src.width,src.height);
+      startEdit(src,new Date());
+      status('Imagem gerada pela IA. Ajuste se quiser.');
+      $('result').scrollIntoView({behavior:'smooth',block:'start'});
+    }catch(e){status('Não foi possível gerar a imagem: '+e.message,true);}
+    finally{generating=false;}
+  }
+
+  async function generateVideoAI(prompt){
+    prompt=(prompt||'').trim();
+    if(!prompt){status('Diga a cena que você quer gerar.',true);return;}
+    if(generating)return;
+    if(!window.MediaRecorder||!canvas.captureStream){status('Gravação não suportada neste navegador.',true);return;}
+    generating=true;
+    status('Gerando cenas com IA…');
+    try{
+      var imgs=[];
+      if(origCanvas.width){
+        var still=document.createElement('canvas');
+        still.width=origCanvas.width;still.height=origCanvas.height;
+        still.getContext('2d').drawImage(origCanvas,0,0);
+        imgs.push(still);
+      }else{
+        imgs.push(await fetchGeneratedImage(prompt,1024,576,function(msg){status(msg);}));
+      }
+      if(imgs.length===1)imgs.push(imgs[0]);
+      stopDrawing();editing=false;$('editor').hidden=true;
+      canvas.width=1280;canvas.height=720;
+      $('camWrap').hidden=false;$('startCard').hidden=true;$('capture').hidden=true;$('stop').hidden=true;$('liveBadge').hidden=true;
+      $('recInfo').hidden=false;$('recInfo').textContent='● CRIANDO VÍDEO COM IA';
+      var cs=canvas.captureStream(30), mime=pickMime(), opt=mime?{mimeType:mime,videoBitsPerSecond:3000000}:undefined;
+      var rec=new MediaRecorder(cs,opt), chunks=[];
+      rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
+      rec.onstop=function(){
+        var type=(rec.mimeType||mime||'video/webm').split(';')[0];
+        var blob=new Blob(chunks,{type:type});
+        $('recInfo').hidden=true;$('camWrap').hidden=true;$('startCard').hidden=false;
+        if(blob.size)showResult(blob,'video');else status('Vídeo vazio. Tente novamente.',true);
+      };
+      rec.start(1000);
+      var t0=performance.now(), per=2500, total=imgs.length*per;
+      function frame(now){
+        var el=now-t0;
+        if(el>=total){try{rec.stop();}catch(e){}return;}
+        var idx=Math.min(imgs.length-1,Math.floor(el/per)), k=(el%per)/per, zoom=1+0.12*k;
+        var im=imgs[idx], iw=(im.naturalWidth||im.width)*0.96, ih=(im.naturalHeight||im.height)*0.94;
+        var sw=canvas.width/zoom, sh=canvas.height/zoom;
+        var sx=Math.max(0,Math.min(iw-sw,(iw-sw)*k)), sy=Math.max(0,Math.min(ih-sh,(ih-sh)*(1-k)/2));
+        ctx.drawImage(im,sx,sy,sw,sh,0,0,canvas.width,canvas.height);
+        drawStamp(ctx,canvas.width,canvas.height,new Date());
+        genRaf=requestAnimationFrame(frame);
+      }
+      genRaf=requestAnimationFrame(frame);
+      status('Criando vídeo animado com as cenas geradas…');
+      $('result').scrollIntoView({behavior:'smooth',block:'start'});
+    }catch(e){status('Não foi possível gerar o vídeo: '+e.message,true);$('recInfo').hidden=true;}
+    finally{generating=false;}
+  }
+
+  function detectGeneration(text){
+    var s=(text||'').trim().toLowerCase();
+    if(!/^(gera|gere|cria|crie|faz|faça|quero|preciso de)/.test(s))return null;
+    if(!/(foto|imagem|v[ií]deo|clipe|filmagem)/.test(s))return null;
+    var kind=/(v[ií]deo|clipe|filmagem)/.test(s)?'video':'photo';
+    var prompt=(text||'').replace(/^(gera|gere|cria|crie|faz|faça|quero|preciso de)\s*(uma|um|o|a|as)\s*(foto|imagem|v[ií]deo|clipe|filmagem)\s*(de|com|do|da|num|numa)?\s*/i,'').trim();
+    return {kind:kind,prompt:prompt||text};
+  }
+
+  function handleCommand(text){
+    if(!text)return;
+    $('aiTxt').value=text;
+    var g=detectGeneration(text);
+    if(g){if(g.kind==='video')generateVideoAI(g.prompt);else generatePhotoAI(g.prompt);return;}
+    if(editing){applyAI();return;}
+    status('Comando recebido. Tire ou escolha uma foto para editar.');
+  }
+
+  var cmdSR=null;
+  if(SR){
+    cmdSR=new SR();cmdSR.lang='pt-BR';cmdSR.continuous=false;cmdSR.interimResults=false;cmdSR.maxAlternatives=1;
+    cmdSR.onresult=function(e){
+      var txt=e.results&&e.results[0]&&e.results[0][0]?e.results[0][0].transcript:'';
+      if(txt)handleCommand(txt);
+      $('headerMic').classList.remove('listening');
+    };
+    cmdSR.onerror=function(e){status('Não consegui ouvir ('+e.error+').',true);$('headerMic').classList.remove('listening');};
+    cmdSR.onend=function(){$('headerMic').classList.remove('listening');};
+  }else{$('headerMic').disabled=true;}
+  $('headerMic').addEventListener('click',function(){if(!cmdSR)return;try{cmdSR.start();$('headerMic').classList.add('listening');status('Ouvindo… diga o comando.');}catch(e){}});
+
+  /* ---------- câmera ---------- */
+  async function openCamera(){
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+      status('Câmera ao vivo indisponível. Use os botões da câmera nativa.',true);return;
+    }
+    status('Abrindo câmera…');
+    var v={facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}};
+    try{
+      try{mediaStream=await navigator.mediaDevices.getUserMedia({video:v,audio:true});}
+      catch(e){mediaStream=await navigator.mediaDevices.getUserMedia({video:v,audio:false});}
+    }catch(err){
+      status('Câmera ao vivo indisponível ('+err.name+'). No iPhone use HTTPS ou os botões da câmera nativa.',true);return;
+    }
+    editing=false;$('editor').hidden=true;
+    video.srcObject=mediaStream;video.hidden=true;
+    try{await video.play();}catch(e){}
+    await new Promise(function(res){if(video.videoWidth)return res();video.onloadedmetadata=res;setTimeout(res,1500);});
+    canvas.width=video.videoWidth||1280;canvas.height=video.videoHeight||720;
+    $('camWrap').hidden=false;$('startCard').hidden=true;$('liveBadge').hidden=false;
+    $('capture').hidden=false;$('stop').hidden=true;$('recInfo').hidden=true;
+    startDrawing();status('Câmera pronta. O carimbo aparece ao vivo.');
+    $('camWrap').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+
+  function closeCamera(){
+    if(recording)stopRecording();
+    stopDrawing();
+    if(mediaStream){mediaStream.getTracks().forEach(function(t){t.stop();});mediaStream=null;}
+    video.srcObject=null;video.removeAttribute('src');video.load();
+    if(fileUrl){URL.revokeObjectURL(fileUrl);fileUrl=null;}
+    $('camWrap').hidden=true;$('startCard').hidden=false;
+    status('');window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  function setMode(m){
+    mode=m;
+    $('modePhoto').classList.toggle('on',m==='photo');
+    $('modeVideo').classList.toggle('on',m==='video');
+    $('capture').textContent=m==='photo'?'Tirar foto':'Gravar vídeo';
+    $('capture').classList.toggle('video',m==='video');
+    if(recording&&m==='photo')stopRecording();
+  }
+
+  function uniqueName(ext){
+    var d=new Date(),p=function(n){return String(n).padStart(2,'0');};
+    return 'touro-azul-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+'.'+ext;
+  }
+
+  function showResult(blob,kind,quiet){
+    if(resultUrl)URL.revokeObjectURL(resultUrl);
+    resultBlob=blob;resultKind=kind;resultUrl=URL.createObjectURL(blob);
+    $('photoResult').hidden=kind!=='photo';$('videoResult').hidden=kind!=='video';
+    $('editor').hidden=!(kind==='photo'&&editing);
+    if(kind==='photo')$('photoResult').src=resultUrl;else $('videoResult').src=resultUrl;
+    $('result').hidden=false;
+    if(!quiet){
+      status(kind==='photo'?'Foto pronta com carimbo!':'Vídeo pronto com carimbo!');
+      $('result').scrollIntoView({behavior:'smooth',block:'start'});
+    }
+  }
+
+  function takePhoto(){
+    if(!video.videoWidth||!canvas.width)return;
+    var src=document.createElement('canvas');src.width=canvas.width;src.height=canvas.height;
+    var c=src.getContext('2d');
+    if(shouldMirror()){c.translate(src.width,0);c.scale(-1,1);}
+    c.drawImage(video,0,0,src.width,src.height);
+    startEdit(src,new Date());
+  }
+
+  function pickMime(){
+    var list=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];
+    if(window.MediaRecorder&&MediaRecorder.isTypeSupported){
+      for(var i=0;i<list.length;i++)if(MediaRecorder.isTypeSupported(list[i]))return list[i];
+    }
+    return '';
+  }
+
+  function startRecording(){
+    if(recording)return;
+    if(!window.MediaRecorder||!canvas.captureStream){status('Gravação não suportada neste navegador.',true);return;}
+    if(!video.videoWidth&&!drawing){status('Abra a câmera ou escolha um vídeo primeiro.',true);return;}
+    drawFrame();
+    var cs;
+    try{cs=canvas.captureStream(30);}catch(e){status('Não foi possível capturar o vídeo.',true);return;}
+    if(mediaStream)mediaStream.getAudioTracks().forEach(function(t){try{cs.addTrack(t);}catch(e){}});
+    var mime=pickMime(), opt=mime?{mimeType:mime,videoBitsPerSecond:3000000}:undefined;
+    try{recorder=new MediaRecorder(cs,opt);}catch(e){try{recorder=new MediaRecorder(cs);}catch(e2){status('Não foi possível gravar.',true);return;}}
+    chunks=[];
+    recorder.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
+    recorder.onstop=function(){
+      var type=(recorder.mimeType||mime||'video/webm').split(';')[0];
+      var blob=new Blob(chunks,{type:type});
+      if(blob.size)showResult(blob,'video');
+      else status('O vídeo ficou vazio. Tente novamente.',true);
+    };
+    recorder.onerror=function(){status('Erro durante a gravação.',true);};
+    recorder.start(1000);
+    recording=true;recStart=Date.now();
+    $('capture').hidden=true;$('stop').hidden=false;$('modePhoto').disabled=true;$('modeVideo').disabled=true;
+    $('recInfo').hidden=false;updateRec();recTimer=setInterval(updateRec,500);
+    status('Gravando… o carimbo está sendo gravado no vídeo.');
+  }
+
+  function updateRec(){
+    var s=Math.floor((Date.now()-recStart)/1000);
+    $('recInfo').textContent='● GRAVANDO  '+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+  }
+
+  function stopRecording(){
+    if(!recording)return;
+    recording=false;clearInterval(recTimer);
+    try{if(recorder&&recorder.state!=='inactive')recorder.stop();}catch(e){}
+    $('capture').hidden=false;$('stop').hidden=true;$('modePhoto').disabled=false;$('modeVideo').disabled=false;
+    $('recInfo').hidden=true;$('liveBadge').hidden=true;
+    status('Finalizando vídeo…');
+  }
+
+  function currentExt(){
+    if(!resultBlob)return 'webm';
+    if(resultKind==='photo')return 'png';
+    return resultBlob.type.indexOf('mp4')>-1?'mp4':'webm';
+  }
+
+  function download(){
+    if(!resultBlob){status('Faça uma captura primeiro.',true);return;}
+    var a=document.createElement('a');a.href=resultUrl;a.download=uniqueName(currentExt());
+    document.body.appendChild(a);a.click();a.remove();status('Arquivo salvo.');
+  }
+
+  /* ---------- compartilhamento ---------- */
+  function shareFile(){
+    if(!resultBlob)return false;
+    var file=new File([resultBlob],uniqueName(currentExt()),{type:resultBlob.type});
+    if(navigator.canShare&&navigator.share&&navigator.canShare({files:[file]})){
+      return navigator.share({files:[file],title:'Touro Azul',text:CAPTION}).then(function(){status('Compartilhado!');}).catch(function(e){if(e.name!=='AbortError')status('Não foi possível compartilhar.',true);});
+    }
+    return false;
+  }
+
+  function socialUrl(net){
+    var t=encodeURIComponent(CAPTION), u=encodeURIComponent(location.href);
+    switch(net){
+      case 'whatsapp':return 'https://wa.me/?text='+t;
+      case 'telegram':return 'https://t.me/share/url?url='+u+'&text='+t;
+      case 'facebook':return 'https://www.facebook.com/sharer/sharer.php?u='+u;
+      case 'x':return 'https://twitter.com/intent/tweet?text='+t;
+      case 'email':return 'mailto:?subject='+encodeURIComponent('Touro Azul')+'&body='+t;
+      case 'instagram':return 'https://www.instagram.com/';
+      case 'tiktok':return 'https://www.tiktok.com/';
+      default:return null;
+    }
+  }
+
+  function openShare(){
+    if(!resultBlob){status('Faça uma captura primeiro.',true);return;}
+    $('captionText').textContent=CAPTION;
+    $('shareNote').textContent=navigator.canShare
+      ? 'No celular, o primeiro botão anexa o arquivo automaticamente. Nos botões abaixo, salve o arquivo e anexe na publicação.'
+      : 'Seu navegador não anexa arquivos automaticamente. Salve o arquivo e anexe na rede desejada.';
+    $('shareModal').hidden=false;
+  }
+
+  document.querySelectorAll('.social button').forEach(function(b){
+    b.addEventListener('click',function(){
+      var net=b.getAttribute('data-net');
+      if(net==='clipboard'){
+        if(resultKind==='photo'&&window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){
+          navigator.clipboard.write([new ClipboardItem({'image/png':resultBlob})])
+            .then(function(){status('Imagem copiada.');$('shareModal').hidden=true;})
+            .catch(function(){status('Não foi possível copiar a imagem.',true);});
+        }else{
+          navigator.clipboard.writeText(CAPTION).then(function(){status('Legenda copiada.');}).catch(function(){status('Não foi possível copiar.',true);});
+        }
+        return;
+      }
+      var url=socialUrl(net);
+      if(url)window.open(url,'_blank','noopener');
+      $('shareModal').hidden=true;
+      status('Rede aberta. Salve o arquivo e anexe na publicação.');
+    });
+  });
+
+  /* ---------- arquivo da galeria / câmera nativa ---------- */
+  async function handleFile(e){
+    var f=e.target.files&&e.target.files[0];if(!f)return;
+    status('');stopDrawing();
+    if(mediaStream){mediaStream.getTracks().forEach(function(t){t.stop();});mediaStream=null;}
+    video.srcObject=null;
+    if(fileUrl){URL.revokeObjectURL(fileUrl);fileUrl=null;}
+    fileUrl=URL.createObjectURL(f);
+    $('startCard').hidden=true;$('camWrap').hidden=false;$('capture').hidden=true;$('stop').hidden=true;$('liveBadge').hidden=true;
+    if(f.type.indexOf('image/')===0){
+      var img=new Image();
+      img.onload=function(){
+        var sc=Math.min(1,2600/Math.max(img.naturalWidth,img.naturalHeight));
+        var src=document.createElement('canvas');
+        src.width=Math.round(img.naturalWidth*sc);src.height=Math.round(img.naturalHeight*sc);
+        src.getContext('2d').drawImage(img,0,0,src.width,src.height);
+        startEdit(src,new Date());
+      };
+      img.onerror=function(){status('Não foi possível ler a imagem.',true);};
+      img.src=fileUrl;
+    }else if(f.type.indexOf('video/')===0){
+      editing=false;$('editor').hidden=true;
+      video.src=fileUrl;video.hidden=true;
+      try{await video.play();}catch(err){status('Toque para reproduzir o vídeo.',true);}
+      await new Promise(function(res){if(video.videoWidth)return res();video.onloadedmetadata=res;setTimeout(res,2000);});
+      canvas.width=video.videoWidth||1280;canvas.height=video.videoHeight||720;
+      startDrawing();setMode('video');startRecording();
+      video.onended=function(){setTimeout(stopRecording,200);};
+      status('Gravando vídeo com carimbo…');
+    }else{status('Arquivo não suportado.',true);}
+    e.target.value='';
+  }
+
+  /* ---------- compatibilidade ---------- */
+  function checkCompat(){
+    var el=$('compat');
+    if(!el)return;
+    var secure=!!window.isSecureContext;
+    var cam=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+    var rec=!!(window.MediaRecorder&&document.createElement('canvas').captureStream);
+    var shr=!!(navigator.share&&navigator.canShare);
+    var fil=filterOK;
+    var ios=isIOS(), android=isAndroid();
+    var rows=[
+      ['Aparelho',osName(),true],
+      ['Conexão segura (HTTPS)',secure?'Sim':'Não',secure],
+      ['Câmera ao vivo',cam?'Disponível':'Indisponível',cam],
+      ['Gravação de vídeo com carimbo',rec?'Disponível':'Indisponível',rec],
+      ['Compartilhar arquivos',shr?'Disponível':'Apenas links/texto',shr],
+      ['Assistente de voz',SR?'Disponível (pt-BR)':'Use o campo de texto',!!SR],
+      ['Edição de foto',fil?'Disponível':'Disponível (modo básico)',true]
+    ];
+    var html='';
+    rows.forEach(function(r){html+='<div class="line"><span>'+r[0]+'</span><span class="'+(r[2]?'ok':'no')+'">'+(r[2]?'✓':'✕')+' '+r[1]+'</span></div>';});
+    if(ios&&!secure){
+      html+='<div class="tip">No iPhone, a câmera ao vivo e o compartilhamento de arquivos exigem HTTPS (ou o app instalado na tela de início). Enquanto usa este endereço HTTP, use os botões <b>Foto (câmera nativa)</b> e <b>Vídeo (câmera nativa)</b>: eles abrem a câmera do iPhone direto e o carimbo é aplicado depois.</div>';
+    }else if(ios){
+      html+='<div class="tip">iPhone compatível: câmera, vídeo, edição e compartilhamento funcionam (iOS 14+). Para gravar vídeo, o Safari usa MP4.</div>';
+    }else if(android&&!secure){
+      html+='<div class="tip">No Android, a câmera ao vivo exige HTTPS. Use os botões <b>Foto (câmera nativa)</b> e <b>Vídeo (câmera nativa)</b> neste endereço, ou publique o app em HTTPS para liberar câmera ao vivo e compartilhamento automático.</div>';
+    }else if(android){
+      html+='<div class="tip">Android compatível: câmera ao vivo, vídeo em WebM, edição e compartilhamento de arquivos funcionam no Chrome. O botão <b>Compartilhar</b> abre WhatsApp, Telegram, Instagram e os demais apps instalados.</div>';
+    }else if(!secure){
+      html+='<div class="tip">Abra pelo endereço localhost ou publique em HTTPS para liberar câmera e compartilhamento de arquivos.</div>';
+    }
+    el.innerHTML=html;
+  }
+
+  /* ---------- eventos ---------- */
+  $('openCam').addEventListener('click',openCamera);
+  $('closeCam').addEventListener('click',closeCamera);
+  $('capture').addEventListener('click',function(){if(mode==='photo')takePhoto();else startRecording();});
+  $('stop').addEventListener('click',stopRecording);
+  $('modePhoto').addEventListener('click',function(){setMode('photo');});
+  $('modeVideo').addEventListener('click',function(){setMode('video');});
+  $('download').addEventListener('click',download);
+  $('shareOpen').addEventListener('click',openShare);
+  $('shareClose').addEventListener('click',function(){$('shareModal').hidden=true;});
+  $('shareModal').addEventListener('click',function(e){if(e.target===$('shareModal'))$('shareModal').hidden=true;});
+  $('shareNative').addEventListener('click',function(){if(!shareFile())status('Compartilhamento com arquivo não disponível. Use um botão de rede abaixo.',true);});
+  ['camPhotoInput','camVideoInput','galleryInput'].forEach(function(id){$(id).addEventListener('change',handleFile);});
+  $('sb').addEventListener('input',function(){edit.b=Number(this.value);scheduleEdit();});
+  $('sc').addEventListener('input',function(){edit.c=Number(this.value);scheduleEdit();});
+  $('ss').addEventListener('input',function(){edit.s=Number(this.value);scheduleEdit();});
+  $('crop').addEventListener('change',function(){edit.crop=this.value;renderEdit(false);});
+  $('rot').addEventListener('click',function(){edit.rot=(edit.rot+90)%360;renderEdit(false);});
+  $('flipEdit').addEventListener('click',function(){edit.flip=!edit.flip;renderEdit(false);});
+  $('resetEdit').addEventListener('click',resetEdit);
+  $('doneEdit').addEventListener('click',function(){$('editor').hidden=true;status('Edição aplicada à foto.');});
+  $('helpBtn').addEventListener('click',function(){
+    status('Permita a câmera e o microfone. Escolha Foto ou Vídeo, capture e depois use Editar foto, Salvar arquivo ou Compartilhar.');
+  });
+  logo.onload=function(){if(drawing)drawFrame();else if(editing)renderEdit(true);};
+  logo.onerror=function(){status('Logo não encontrada (logo.webp).',true);};
+
+  if(window.beforeinstallprompt){
+    window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installEvent=e;$('install').hidden=false;});
+    $('install').addEventListener('click',function(){if(!installEvent)return;installEvent.prompt();installEvent=null;$('install').hidden=true;});
+  }
+  if('serviceWorker' in navigator&&location.protocol!=='file:'){
+    window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});
+  }
+  checkCompat();
+})();
+</script>
+</body>
+</html>
