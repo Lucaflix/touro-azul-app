@@ -1,4 +1,4 @@
-var CACHE = 'touro-azul-v23';
+var CACHE = 'touro-azul-v25';
 var FILES = [
   './',
   './index.html',

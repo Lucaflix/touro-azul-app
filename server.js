@@ -93,6 +93,7 @@ async function handleDose(req, res) {
     'Você recebe a análise da cor da água feita pela foto (RGB médio), o volume em litros e uma sugestão de doses. ' +
     'Ajuste cloro, barrilha e sulfato de alumínio, sempre em GRAMAS. ' +
     'Regra de ouro: água já limpa e azul usa SOMENTE cloro — não decante, não gaste tempo nem dinheiro à toa. ' +
+    'Se houver metais (água verde ou azul transparente), NÃO use cloro: use peróxido e sequestrante de metais. ' +
     'Profundidade padrão: 1,30 m. Referência por m³: azul/cristalina (cloro 2, barrilha 0, sulfato 0); ' +
     'turva/leitosa (cloro 4, barrilha 8, sulfato 5); verde (cloro 8, barrilha 10, sulfato 5); ' +
     'escura/lamosa (cloro 8, barrilha 20, sulfato 40). ' +
