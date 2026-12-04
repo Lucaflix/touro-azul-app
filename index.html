@@ -191,6 +191,23 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
   </p>
 </main>
 
+<div class="modal" id="installModal" hidden>
+  <div class="modal-box">
+    <h2>Instalar o Touro Azul</h2>
+    <button id="installNow" class="primary" hidden>Instalar agora</button>
+    <p class="sub">Abra este link no navegador do celular — o navegador dentro do OpenCode não instala apps.</p>
+    <span class="field">iPhone (Safari)</span>
+    <p class="sub">1. Abra o link no Safari.<br>2. Toque em Compartilhar (quadrado com seta para cima).<br>3. Escolha <b>Adicionar à Tela de Início</b>.</p>
+    <span class="field">Android (Chrome)</span>
+    <p class="sub">1. Abra o link no Chrome.<br>2. Toque no menu (⋮).<br>3. Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</p>
+    <div class="caption" id="installUrl"></div>
+    <div class="btn-row">
+      <button id="copyLink" class="ghost">Copiar link</button>
+      <button id="installClose" class="ghost">Fechar</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="settingsModal" hidden>
   <div class="modal-box">
     <h2>Personalizar carimbo</h2>
@@ -1068,9 +1085,20 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
     $('settingsModal').hidden=false;
   }
   function doInstall(){
-    if(installEvent){installEvent.prompt();installEvent=null;$('install').hidden=true;}
-    else{status('iPhone: Compartilhar → Adicionar à Tela de Início. Android: menu do Chrome → Instalar app.');}
+    $('installUrl').textContent=location.href;
+    $('installNow').hidden=!installEvent;
+    $('installModal').hidden=false;
   }
+  $('installClose').addEventListener('click',function(){$('installModal').hidden=true;});
+  $('installModal').addEventListener('click',function(e){if(e.target===$('installModal'))$('installModal').hidden=true;});
+  $('installNow').addEventListener('click',function(){
+    if(!installEvent)return;
+    installEvent.prompt();installEvent=null;$('install').hidden=true;$('installModal').hidden=true;
+  });
+  $('copyLink').addEventListener('click',function(){
+    navigator.clipboard.writeText(location.href).then(function(){status('Link copiado. Abra no Safari ou Chrome do celular.');})
+      .catch(function(){status('Copie o link mostrado acima e abra no celular.');});
+  });
   $('settingsBtn').addEventListener('click',openSettings);
   $('settingsClose').addEventListener('click',function(){$('settingsModal').hidden=true;});
   $('settingsModal').addEventListener('click',function(e){if(e.target===$('settingsModal'))$('settingsModal').hidden=true;});
