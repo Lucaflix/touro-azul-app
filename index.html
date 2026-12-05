@@ -209,26 +209,22 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
 
   <div id="tabDosePane" hidden>
     <section class="card">
-      <h2>Dosagem da piscina</h2>
-      <label class="field" for="poolW">Largura (metros)</label>
-      <input type="number" id="poolW" inputmode="decimal" min="1" max="30" step="0.1" placeholder="Ex.: 4">
-      <label class="field" for="poolL">Comprimento (metros)</label>
-      <input type="number" id="poolL" inputmode="decimal" min="1" max="50" step="0.1" placeholder="Ex.: 8">
+      <input type="number" id="poolW" inputmode="decimal" min="1" max="30" step="0.1" placeholder="—" title="Largura" aria-label="Largura">
+      <input type="number" id="poolL" inputmode="decimal" min="1" max="50" step="0.1" placeholder="—" title="Comprimento" aria-label="Comprimento">
       <div class="btn-row" style="margin-top:12px">
-        <label class="ghost" for="waterPhoto"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l1.6-2h6.8L17 7h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg></span> Foto da água</label>
-        <label class="ghost" for="waterGallery"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg></span> Foto do pH</label>
+        <label class="ghost" for="waterPhoto" title="Foto da água" aria-label="Foto da água"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l1.6-2h6.8L17 7h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg></span></label>
+        <label class="ghost" for="waterGallery" title="Foto do pH" aria-label="Foto do pH"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg></span></label>
       </div>
       <input id="waterPhoto" type="file" accept="image/*" capture="environment" hidden>
       <input id="waterGallery" type="file" accept="image/*" hidden>
     </section>
 
     <section class="card" id="doseResult" hidden>
-      <p class="sub" id="doseSummary"></p>
       <div class="dose-grid">
-        <div><span>VOLUME</span><strong id="doseVolume"></strong></div>
-        <div><span>CLORO</span><strong id="doseCloro"></strong></div>
-        <div><span>BARRILHA</span><strong id="doseBarrilha"></strong></div>
-        <div><span>SULFATO</span><strong id="doseSulfato"></strong></div>
+        <div><strong id="doseVolume"></strong></div>
+        <div><strong id="doseCloro"></strong></div>
+        <div><strong id="doseBarrilha"></strong></div>
+        <div><strong id="doseSulfato"></strong></div>
       </div>
     </section>
 
@@ -848,8 +844,6 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
     window.scrollTo({top:0,behavior:'smooth'});
   }
 
-  // Amostra de cores: medidor de pH mostra LED/luz amarela ou roxa;
-  // foto de água da piscina tem cor uniforme (azul, verde, turva).
   function sampleImage(img){
     var c=document.createElement('canvas'),side=120;c.width=side;c.height=side;
     var x=c.getContext('2d');x.drawImage(img,0,0,side,side);
@@ -857,10 +851,10 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
     var yellow=0,purple=0,n=0;
     for(var i=0;i<d.length;i+=16){
       var r=d[i],g=d[i+1],b=d[i+2];
-      // amarelo: vermelho e verde altos, azul baixo
-      if(r>140&&g>120&&b<g*0.75)yellow++;
-      // roxo/violeta: vermelho e azul altos, verde baixo
-      if(r>90&&b>110&&g<r*0.75&&g<b*0.75)purple++;
+      // amarelo: vermelho e verde altos, azul bem menor
+      if(r>120&&g>100&&b<g*0.85&&r>b*1.3)yellow++;
+      // roxo/violeta/azul: azul alto, verde mais baixo
+      if(b>100&&g<b*0.85&&(r>b*0.45))purple++;
       n++;
     }
     var r=0,g=0,b=0,m=0;
@@ -870,7 +864,7 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
   }
 
   function analyzePhoto(img,s){
-    if(s.yellow>0.005||s.purple>0.005)return {kind:'ph',ph:estimatePH(s)};
+    if(s.yellow>0.004||s.purple>0.004)return {kind:'ph',ph:estimatePH(s)};
     var key;
     if(s.bright<70)key='escura';
     else if(s.g>s.r*1.06&&s.g>s.b*1.02)key='verde';
@@ -879,7 +873,8 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
     return {kind:'water',key:key};
   }
 
-  // Amarelo = pH baixo (ácido, precisa barrilha). Roxo = pH alto/neutro.
+  // Amarelo (reagente) = pH baixo, precisa barrilha.
+  // Roxo/azul (reagente) = pH ok, sem barrilha.
   function estimatePH(s){
     var y=s.yellow,p=s.purple;
     if(y>p*1.5)return 6.6;
@@ -930,7 +925,6 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
         sulfato=block50(SULFATE_100G_PER_10K*m3/10);
       }
     }
-    $('doseSummary').textContent='';
     $('doseVolume').textContent=m3+' m³';
     $('doseCloro').textContent=cloro===null?'':cloro+' g';
     $('doseBarrilha').textContent=barrilha===null?'':barrilha+' g';
