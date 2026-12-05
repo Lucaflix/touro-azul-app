@@ -848,27 +848,29 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
     window.scrollTo({top:0,behavior:'smooth'});
   }
 
-  // Amostra de cores do centro da imagem: medidores de pH têm faixa
-  // laranja/amarelo/azul; fotos de água têm cor uniforme.
+  // Amostra de cores: medidor de pH mostra LED/luz amarela ou roxa;
+  // foto de água da piscina tem cor uniforme (azul, verde, turva).
   function sampleImage(img){
     var c=document.createElement('canvas'),side=120;c.width=side;c.height=side;
     var x=c.getContext('2d');x.drawImage(img,0,0,side,side);
     var d=x.getImageData(0,0,side,side).data;
-    var warm=0,cool=0,n=0;
+    var yellow=0,purple=0,n=0;
     for(var i=0;i<d.length;i+=16){
       var r=d[i],g=d[i+1],b=d[i+2];
-      if(r>g*1.15&&g>b*1.15&&r>110)warm++;
-      if(b>r*1.12&&b>g*1.05&&b>90)cool++;
+      // amarelo: vermelho e verde altos, azul baixo
+      if(r>140&&g>120&&b<g*0.75)yellow++;
+      // roxo/violeta: vermelho e azul altos, verde baixo
+      if(r>90&&b>110&&g<r*0.75&&g<b*0.75)purple++;
       n++;
     }
-    var d2=x.getImageData(0,0,side,side).data,r=0,g=0,b=0,m=0;
-    for(var j=0;j<d2.length;j+=28){r+=d2[j];g+=d2[j+1];b+=d2[j+2];m++;}
+    var r=0,g=0,b=0,m=0;
+    for(var j=0;j<d.length;j+=28){r+=d[j];g+=d[j+1];b+=d[j+2];m++;}
     r/=m;g/=m;b/=m;
-    return {warm:warm/n,cool:cool/n,r:r,g:g,b:b,bright:(r+g+b)/3};
+    return {yellow:yellow/n,purple:purple/n,r:r,g:g,b:b,bright:(r+g+b)/3};
   }
 
   function analyzePhoto(img,s){
-    if(s.warm>0.04&&s.cool>0.02)return {kind:'ph',ph:estimatePH(s)};
+    if(s.yellow>0.005||s.purple>0.005)return {kind:'ph',ph:estimatePH(s)};
     var key;
     if(s.bright<70)key='escura';
     else if(s.g>s.r*1.06&&s.g>s.b*1.02)key='verde';
@@ -877,14 +879,13 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
     return {kind:'water',key:key};
   }
 
-  // Faixa típica: laranja ~6,4 / amarelo ~7,0 / azul ~8,0.
-  // Quando há faixa quente, o pH costuma estar abaixo do neutro.
+  // Amarelo = pH baixo (ácido, precisa barrilha). Roxo = pH alto/neutro.
   function estimatePH(s){
-    var warm=s.warm,cool=s.cool;
-    if(warm>cool*1.8)return 6.6;
-    if(warm>=cool*0.9)return 6.9;
-    if(cool>warm*1.8)return 7.8;
-    return 7.1;
+    var y=s.yellow,p=s.purple;
+    if(y>p*1.5)return 6.6;
+    if(y>0)return 6.9;
+    if(p>0)return 7.6;
+    return 7.2;
   }
 
   function handlePhoto(e,kind){
