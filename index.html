@@ -959,21 +959,34 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
   }
   function localChat(q){
     var s=q.toLowerCase();
-    if(/cloro livre|cloro/.test(s))return 'Confira o cloro livre com o estojo de teste. A quantidade muda conforme o resultado e a concentração do produto; siga a embalagem e, se quiser, informe os dados para eu ajudar a interpretar.';
-    if(/ph|barrilha|alcalinidade/.test(s))return 'Meça pH e alcalinidade com um kit antes de corrigir. A barrilha altera o pH; siga a dosagem do rótulo e aplique separadamente dos outros produtos.';
-    if(/verde|cor da água|agua verde/.test(s))return 'A cor pode mudar por algas, sujeira, iluminação ou outros fatores. A foto dá apenas uma pista; confira cloro livre e pH e observe se a água está turva ou transparente.';
-    if(/filtro|retrolav|areia|bomba/.test(s))return 'Confira o manômetro e o fluxo de retorno. Se a pressão estiver acima do normal ou o fluxo cair, faça a retrolavagem conforme o manual do filtro; desligue a bomba antes de mudar a válvula.';
-    if(/aspir|escov|limp/.test(s))return 'Escove paredes e fundo, retire folhas com peneira e aspire devagar. Verifique cestos e filtro; ajuste o tratamento químico só depois de medir a água.';
-    if(/volume|metro|m3|m³|tamanho/.test(s))return 'Para piscina retangular: largura × comprimento × profundidade média. Esta aba usa 1,30 m como profundidade padrão.';
-    if(/sal|saliniz|gerador/.test(s))return 'Confira a faixa de sal indicada pelo fabricante do gerador e meça com o teste apropriado. Não estime sal só pela aparência da água.';
-    if(/algicida|alga/.test(s))return 'Primeiro escove e confira pH, cloro livre e filtração. Use algicida apenas se necessário e conforme o rótulo; nunca misture produtos no mesmo recipiente.';
-    if(/bom dia|boa tarde|boa noite|oi|olá|ola/.test(s))return 'Olá! Posso ajudar com limpeza, filtração, cloro, pH, alcalinidade e manutenção. O que está acontecendo com a piscina?';
-    return 'Posso conversar sobre limpeza, filtração, equipamentos, manutenção, qualidade da água e leitura de rótulos. Conte o que observou e quais testes já fez.';
+    if(/qual (e|é) (o )?seu nome|como vc se chama|como se chama|quem e vc|quem é você/.test(s))return 'Sou o Piscineiro da Touro Azul Solutions. Pode me chamar de Piscineiro mesmo. Como posso te ajudar?';
+    if(/seu nome|teu nome/.test(s))return 'Piscineiro, da Touro Azul Solutions. E você, como se chama?';
+    if(/como (vai|va|está|esta|tá|vai vc|você está|voce esta)/.test(s))return 'Tô bem, obrigado! E você? Piscina boa hoje?';
+    if(/tudo bem|tudo bom|beleza|tranquilo/.test(s))return 'Tudo ótimo por aqui! E aí, tudo certo com a piscina?';
+    if(/obrigad|valeu|brigad/.test(s))return 'Imagina! Conte comigo sempre que precisar.';
+    if(/boa noite/.test(s))return 'Boa noite! Tudo bem? Se a piscina precisar de algo, é só falar.';
+    if(/bom dia/.test(s))return 'Bom dia! Como está a água hoje?';
+    if(/boa tarde/.test(s))return 'Boa tarde! Precisa de alguma ajuda com a piscina?';
+    if(/oi|olá|ola|e ai|eai|salve/.test(s))return 'Oi! Tudo bem? Sou o Piscineiro da Touro Azul. Fala aí, o que aconteceu?';
+    if(/piada|engraçad|engracad|rir|humor/.test(s))return 'Por que a piscina foi ao psicólogo? Porque tinha muitos problemas de cloro na vida. 😄';
+    if(/você é|voce e|humano|robô|robo|ia|inteligência|inteligencia/.test(s))return 'Sou o assistente da Touro Azul, um piscineiro virtual. Tô aqui pra ajudar com a piscina e também pra conversar.';
+    if(/idade|quantos anos/.test(s))return 'Não tenho idade, mas tenho muita experiência com piscina. Pode perguntar!';
+    if(/onde você|onde voce|localização|localizacao|endereço|endereco/.test(s))return 'Sou da Touro Azul Solutions. O telefone é 62 99434-3085.';
+    if(/cloro livre|cloro/.test(s))return 'Cloro é a base do tratamento. Confira o cloro livre no teste e me fale o resultado que eu te ajudo a decidir.';
+    if(/ph|barrilha|alcalinidade/.test(s))return 'Me fala o resultado do seu teste de pH que eu te respondo certinho. Barrilha só entra quando o pH está baixo.';
+    if(/verde|cor da água|agua verde/.test(s))return 'Água verde quase sempre é alga. Escova o fundo, confere o cloro e me conta como está o filtro.';
+    if(/filtro|retrolav|areia|bomba/.test(s))return 'Filtro é o coração da piscina. Olha o manômetro: se o ponteiro subiu, tá na hora da retrolavagem.';
+    if(/aspir|escov|limp/.test(s))return 'Dá uma escovada nas paredes, aspira o fundo devagar e limpa os cestos da bomba. Depois me fala como ficou.';
+    if(/volume|metro|m3|m³|tamanho/.test(s))return 'É só largura × comprimento × 1,30 m. Me diz as medidas que eu faço a conta pra você.';
+    if(/sal|saliniz|gerador/.test(s))return 'Gerador de sal gasta sal conforme o uso. Me fala a leitura do teste que eu te ajudo.';
+    if(/algicida|alga/.test(s))return 'Alga é chata, mas resolve: escova bem e ajusta o cloro. Nunca mistura os produtos, hein?';
+    if(/qual (e|é) seu trabalho|o que você faz|o que voce faz/.test(s))return 'Cuido de piscina: limpeza, tratamento da água e equipamentos. Tô aqui pra isso.';
+    return 'Posso falar de cloro, pH, filtro, limpeza, equipamentos... ou só bater um papo. O que você quer saber?';
   }
 
   function freeAI(prompt){
     var controller=window.AbortController?new AbortController():null;
-    var timer=controller?setTimeout(function(){controller.abort();},3500):null;
+    var timer=controller?setTimeout(function(){controller.abort();},2500):null;
     return fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},
       signal:controller?controller.signal:undefined,
       body:JSON.stringify({model:'openai',messages:[{role:'user',content:prompt}],temperature:0.5,max_tokens:120})})
