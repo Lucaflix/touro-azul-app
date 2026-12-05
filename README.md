@@ -15,7 +15,7 @@ O carimbo aparece **ao vivo na tela** e fica **gravado na foto e no vídeo** fin
 - 🎤 **Assistente de edição por voz/IA (especializado em piscinas)**: entende comandos como “deixa a água mais azul”, “tira o verde”, “faz para o story”, “preto e branco”, “gira 180°”, “mais quente”, “sépia”, “espelhar” e muito mais. A edição básica funciona localmente; o chat pode usar um serviço externo, sujeito a disponibilidade e limites.
 - ✨ **Gerar foto por IA**: escreva ou fale a cena (“piscina azul limpa ao entardecer”). O serviço externo pode aplicar limites temporários. O comando de vídeo cria um clipe curto com movimento digital a partir de uma imagem; não é síntese generativa de vídeo.
 - 📤 **Compartilhar em todas as redes**: botão que abre a lista de apps do celular (WhatsApp, Telegram, Instagram, Facebook, X, TikTok, e-mail) com o arquivo anexo, além de atalhos para cada rede e copiar imagem
-- 💧 **Aba Dosagem**: calcula volume para piscina retangular com profundidade estimada de 1,30 m. A foto faz apenas triagem visual; as doses são calculadas pela dose do rótulo informada pelo usuário (g/10.000 L), arredondada para cima em blocos de 50 g. Sem rótulo, não inventa dose. Suspeita visual de metais é sinalizada, mas não tratada como diagnóstico. A imagem não mede cloro, pH, alcalinidade ou metais.
+- 💧 **Aba Dosagem**: calcula volume para piscina retangular com profundidade estimada de 1,30 m. A foto é opcional e não bloqueia o cálculo; serve apenas como indicação visual. As doses são calculadas pela dose do rótulo informada pelo usuário (g/10.000 L), arredondada para cima em blocos de 50 g. Sem rótulo, não inventa dose. Não inclui tratamento de metais/peróxido.
 - 💾 Salvar arquivo (PNG para fotos, WebM/MP4 para vídeos)
 - 📲 Instalável como app na tela de início (PWA)
 
@@ -53,7 +53,7 @@ O arquivo `ai-memory.json` guarda o contexto do negócio (Touro Azul Solutions, 
 
 ## Dosagem e segurança
 
-A foto serve somente como triagem visual: pode indicar água verde/azul, mas não confirma metais nem mede cloro livre, pH ou alcalinidade. O app calcula o volume e só calcula gramas quando a dose por 10.000 L é copiada do rótulo do produto. O arredondamento em blocos de 50 g é uma preferência operacional; confira se é compatível com o rótulo e o tamanho da piscina. Nunca misture produtos e use um kit de teste. A IA não prescreve uma dose com base somente na foto.
+A foto é opcional e serve somente como indicação visual; não mede cloro livre, pH ou alcalinidade. O app calcula o volume e só calcula gramas quando a dose por 10.000 L é copiada do rótulo do produto. O arredondamento em blocos de 50 g é uma preferência operacional; confira se é compatível com o rótulo e o tamanho da piscina. Nunca misture produtos e use um kit de teste. A IA não prescreve uma dose com base somente na foto.
 
 ## Link público para compartilhar
 

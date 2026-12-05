@@ -212,12 +212,11 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
   <div id="tabDosePane" hidden>
     <section class="card">
       <h2>Dosagem da piscina</h2>
-      <p class="sub">Calcule o volume de uma piscina retangular e faça uma triagem visual. A dose exata depende dos testes da água e do rótulo. Profundidade estimada: <b>1,30 m</b>.</p>
+      <p class="sub">Informe largura e comprimento. A foto é opcional e não interfere no cálculo. Profundidade estimada: <b>1,30 m</b>.</p>
       <label class="field" for="poolW">Largura (metros)</label>
       <input type="number" id="poolW" inputmode="decimal" min="1" max="30" step="0.1" placeholder="Ex.: 4">
       <label class="field" for="poolL">Comprimento (metros)</label>
       <input type="number" id="poolL" inputmode="decimal" min="1" max="50" step="0.1" placeholder="Ex.: 8">
-      <label class="opt2"><input type="checkbox" id="waterMetal"> Suspeita de metais (água verde/azul clara e transparente)</label>
       <label class="field">Foto da cor da água</label>
       <div class="btn-row">
         <label class="ghost" for="waterPhoto"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l1.6-2h6.8L17 7h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg></span> Tirar foto</label>
@@ -230,7 +229,7 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
         <p class="note" id="waterColor"></p>
       </div>
       <details style="margin-top:12px">
-        <summary style="cursor:pointer;font-weight:700">Dose indicada no rótulo (opcional)</summary>
+        <summary style="cursor:pointer;font-weight:700">Dose indicada no rótulo</summary>
         <p class="note">Copie a dose do fabricante em gramas por 10.000 litros. O resultado é arredondado para cima em blocos de 50 g, conforme seu fluxo de trabalho. Sem esses dados, o app calcula apenas o volume.</p>
         <label class="field" for="labelChlorine">Cloro — g / 10.000 L</label>
         <input type="number" id="labelChlorine" inputmode="decimal" min="0" step="1" placeholder="Conforme o rótulo">
@@ -238,11 +237,9 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
         <input type="number" id="labelSoda" inputmode="decimal" min="0" step="1" placeholder="Conforme o rótulo">
         <label class="field" for="labelAlum">Sulfato de alumínio — g / 10.000 L</label>
         <input type="number" id="labelAlum" inputmode="decimal" min="0" step="1" placeholder="Conforme o rótulo">
-        <label class="field" for="labelPeroxide">Peróxido — g / 10.000 L (somente se o rótulo indicar)</label>
-        <input type="number" id="labelPeroxide" inputmode="decimal" min="0" step="1" placeholder="Conforme o rótulo">
       </details>
       <button id="doseGo" class="primary" style="margin-top:14px">Calcular dosagem</button>
-      <small class="note">A foto só estima aparência: não identifica com segurança metais, cloro, pH ou alcalinidade. Não misture produtos; siga o rótulo e confirme com kit de teste.</small>
+      <small class="note">Depois de selecionar uma foto, informe as medidas e toque em calcular. A dose em gramas usa o rótulo do produto; a análise visual não trava nem decide a dose.</small>
     </section>
 
     <section class="card" id="doseResult" hidden>
@@ -252,7 +249,6 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
         <div><span>CLORO</span><strong id="doseCloro"></strong></div>
         <div><span>BARRILHA</span><strong id="doseBarrilha"></strong></div>
         <div><span>SULFATO DE ALUMÍNIO</span><strong id="doseSulfato"></strong></div>
-        <div id="dosePeroxBox" hidden><span>PERÓXIDO</span><strong id="dosePeroxido"></strong></div>
       </div>
       <p class="note" id="doseText"></p>
       <div class="btn-row">
@@ -902,12 +898,11 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
     img.onload=function(){
       var a=analyzeWater(img);waterKey=a.key;
       $('waterImg').src=waterUrl;
-      var metalHint=(a.key==='verde'||a.key==='azul')
-        ?' Cor verde/azul clara pode ser indício de metais; algas e iluminação também alteram a cor. Confirme com teste.'
-        :' A foto não confirma metais nem mede os parâmetros da água.';
-      $('waterColor').textContent='Triagem visual: '+a.label+'.'+metalHint;
+      $('waterColor').textContent='Aparência estimada: '+a.label+'. Análise visual auxiliar; não altera nem bloqueia o cálculo.';
       $('waterBox').hidden=false;
-      $('doseResult').hidden=true;
+      $('doseResult').hidden=false;
+      $('doseSummary').textContent='Foto recebida. Informe largura e comprimento para ver o volume.';
+      $('doseText').textContent='A foto não bloqueia o cálculo. A dose em gramas depende do rótulo do produto.';
     };
     img.src=waterUrl;
     e.target.value='';
@@ -929,27 +924,19 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
     doseInfo={
       liters:liters,m3:m3,
       colorLabel:waterKey?DOSES[waterKey].label:'sem foto',
-      metal:$('waterMetal').checked,
       cloro:doseFromLabel($('labelChlorine').value,m3),
       barrilha:doseFromLabel($('labelSoda').value,m3),
-      sulfato:doseFromLabel($('labelAlum').value,m3),
-      peroxido:$('waterMetal').checked?doseFromLabel($('labelPeroxide').value,m3):null
+      sulfato:doseFromLabel($('labelAlum').value,m3)
     };
-    $('dosePeroxBox').hidden=!doseInfo.metal||doseInfo.peroxido===null;
-    $('dosePeroxido').textContent=doseInfo.peroxido===null?'':doseInfo.peroxido+' g';
     $('doseSummary').textContent=liters+' litros • '+m3+' m³ • profundidade estimada de 1,30 m'+
       (waterKey?' • foto: '+DOSES[waterKey].label:'');
-    $('doseCloro').textContent=doseInfo.metal?'—':doseInfo.cloro===null?'—':doseInfo.cloro+' g';
-      $('doseBarrilha').textContent=doseInfo.metal?'—':doseInfo.barrilha===null?'—':doseInfo.barrilha+' g';
-      $('doseSulfato').textContent=doseInfo.metal?'—':doseInfo.sulfato===null?'—':doseInfo.sulfato+' g';
+    $('doseCloro').textContent=doseInfo.cloro===null?'—':doseInfo.cloro+' g';
+    $('doseBarrilha').textContent=doseInfo.barrilha===null?'—':doseInfo.barrilha+' g';
+    $('doseSulfato').textContent=doseInfo.sulfato===null?'—':doseInfo.sulfato+' g';
     $('doseResult').hidden=false;
-    var warning='Foto é triagem visual; não identifica metais nem mede cloro, pH ou alcalinidade. Confirme com kit de teste. ';
-    if(doseInfo.metal){
-      $('doseText').textContent=warning+(doseInfo.peroxido===null
-        ?'Com suspeita de metais, não vou calcular uma dose genérica. Confirme com teste e use produto próprio para piscina conforme rótulo; não combine com cloro. Peróxido exige concentração e instrução específicas do fabricante.'
-        :'Peróxido calculado somente com o valor copiado do rótulo. Confirme se o produto é próprio para piscina e siga a ordem, compatibilidade e intervalo do fabricante; não combine com cloro.');
-    }else if(doseInfo.cloro===null&&doseInfo.barrilha===null&&doseInfo.sulfato===null){
-      $('doseText').textContent=warning+'Volume calculado. Para calcular as quantidades em blocos de 50 g, informe a dose indicada no rótulo de cada produto (g por 10.000 L). Não é seguro inventar dose a partir da cor da foto.';
+    var warning='A foto é apenas uma indicação visual; não mede cloro, pH ou alcalinidade. Confirme com kit de teste. ';
+    if(doseInfo.cloro===null&&doseInfo.barrilha===null&&doseInfo.sulfato===null){
+      $('doseText').textContent=warning+'Volume calculado. Para calcular as quantidades em blocos de 50 g, informe a dose indicada no rótulo de cada produto (g por 10.000 L). A foto não é necessária para este cálculo.';
     }else{
       $('doseText').textContent=warning+'Quantidades arredondadas para cima em blocos de 50 g, a partir das doses de rótulo informadas. Confirme se esse arredondamento é compatível com o rótulo e o tamanho da piscina; aplique produtos separadamente.';
     }
@@ -964,10 +951,9 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
   $('doseCopy').addEventListener('click',function(){
     if(!doseInfo){return;}
     var t='DOSAGEM TOURO AZUL\n'+$('doseSummary').textContent+
-      '\nCloro: '+(doseInfo.metal?'não calcular por suspeita de metais':doseInfo.cloro===null?'consultar rótulo':doseInfo.cloro+' g')+
-       ' | Barrilha: '+(doseInfo.metal?'suspensa':doseInfo.barrilha===null?'consultar rótulo':doseInfo.barrilha+' g')+
-       ' | Sulfato de alumínio: '+(doseInfo.metal?'suspenso':doseInfo.sulfato===null?'consultar rótulo':doseInfo.sulfato+' g')+
-      (doseInfo.peroxido?'\nPeróxido: '+doseInfo.peroxido+' g':'')+
+       '\nCloro: '+(doseInfo.cloro===null?'consultar rótulo':doseInfo.cloro+' g')+
+        ' | Barrilha: '+(doseInfo.barrilha===null?'consultar rótulo':doseInfo.barrilha+' g')+
+        ' | Sulfato de alumínio: '+(doseInfo.sulfato===null?'consultar rótulo':doseInfo.sulfato+' g')+
       '\n'+$('doseText').textContent;
     navigator.clipboard.writeText(t).then(function(){status('Receita copiada.');}).catch(function(){status('Não foi possível copiar.',true);});
   });
@@ -983,13 +969,12 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
   }
   function localChat(q){
     var s=q.toLowerCase();
-    if(/metal|peroxido|peróxido/.test(s))return 'A cor não confirma metal. Faça teste próprio ou análise da água. Se confirmado, use apenas produto registrado para piscina e siga exatamente o rótulo; não vou estimar peróxido sem concentração.';
-    if(/verde/.test(s))return 'Água verde pode ser alga ou metal; a foto não distingue com segurança. Meça os parâmetros e faça teste de metais antes de escolher o tratamento.';
+    if(/verde|transparente/.test(s))return 'A aparência da água pode indicar alterações, mas uma foto não determina a causa. Confira os parâmetros com kit e siga o rótulo do produto indicado.';
     if(/cloro/.test(s)){
       return 'A dose depende da concentração do cloro, do cloro livre medido e da dose do rótulo. Informe a dose do fabricante por 10.000 L no campo da calculadora; sem isso não é seguro inventar gramas.';
     }
     if(/ph|barrilha/.test(s))return 'A barrilha altera o pH. Meça pH e alcalinidade primeiro e siga a dose do rótulo; não corrija pela aparência da foto.';
-    return 'Posso ajudar com volume, rótulos, cloro, pH, alcalinidade, algas e metais. A foto não mede a química da água; use kit de teste.';
+    return 'Posso ajudar com volume, rótulos, cloro, pH, alcalinidade e algas. A foto não mede a química da água; use kit de teste.';
   }
 
   function freeAI(prompt){
@@ -1011,17 +996,17 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
     var userEntry={who:'user',text:q}, aiEntry={who:'ai',text:local};
     chatMsgs.push(userEntry,aiEntry);
     var system='Você é um assistente informativo para piscineiros. Responda em português, curto e prático. '+
-      'Não prescreva doses numéricas nem afirme identificar metais pela foto. Doses dependem do rótulo/concentração e de testes de cloro livre, pH e alcalinidade. '+
-      'Não recomende misturar produtos; para suspeita de metais oriente teste e produto próprio seguindo rótulo. Não invente diagnóstico nem dose.';
+      'Não prescreva doses numéricas nem diagnostique a causa da cor pela foto. Doses dependem do rótulo/concentração e de testes de cloro livre, pH e alcalinidade. '+
+      'Não recomende misturar produtos. Não invente diagnóstico nem dose.';
     var hist=chatMsgs.slice(-6).map(function(m){return (m.who==='user'?'Cliente':'Piscineiro')+': '+m.text;}).join('\n');
     var convo=system+'\n\n'+hist+'\nCliente: '+q;
     // Perguntas sobre dose/química ficam na resposta imediata e conservadora;
     // não deixamos um modelo externo inventar uma quantidade.
-    if(/cloro|barrilha|sulfato|per[óo]xido|dose|dosagem|grama|metal|alcalinidade|\bpH\b/i.test(q))return;
+    if(/cloro|barrilha|sulfato|dose|dosagem|grama|alcalinidade|\bpH\b/i.test(q))return;
     freeAI(convo).then(function(ans){
       ans=(ans||'').trim();
       var unsafeDose=/\b\d+(?:[.,]\d+)?\s*(?:g|gramas?|ml|ppm)\b/i.test(ans)&&
-        /(cloro|barrilha|sulfato|peróxido|peroxido|dose|dosagem)/i.test(ans);
+        /(cloro|barrilha|sulfato|dose|dosagem)/i.test(ans);
       if(ans&&!unsafeDose&&reply&&reply.isConnected){
         reply.lastChild.textContent=ans;
         aiEntry.text=ans;
@@ -1034,10 +1019,9 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
   $('doseShare').addEventListener('click',function(){
     if(!doseInfo)return;
     var t='DOSAGEM TOURO AZUL — '+$('doseSummary').textContent+
-      ' — Cloro '+(doseInfo.metal?'suspenso por suspeita de metais':doseInfo.cloro===null?'consultar rótulo':doseInfo.cloro+' g')+
-      ', Barrilha '+(doseInfo.metal?'suspensa':doseInfo.barrilha===null?'consultar rótulo':doseInfo.barrilha+' g')+
-      ', Sulfato '+(doseInfo.metal?'suspenso':doseInfo.sulfato===null?'consultar rótulo':doseInfo.sulfato+' g')+
-      (doseInfo.peroxido!==null? ', Peróxido '+doseInfo.peroxido+' g (somente conforme rótulo)':'');
+      ' — Cloro '+(doseInfo.cloro===null?'consultar rótulo':doseInfo.cloro+' g')+
+      ', Barrilha '+(doseInfo.barrilha===null?'consultar rótulo':doseInfo.barrilha+' g')+
+      ', Sulfato '+(doseInfo.sulfato===null?'consultar rótulo':doseInfo.sulfato+' g');
     if(navigator.share)navigator.share({title:'Dosagem Touro Azul',text:t}).catch(function(){});
     else status('Compartilhamento indisponível. Use Copiar receita.');
   });
