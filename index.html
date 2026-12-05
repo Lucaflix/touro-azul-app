@@ -981,12 +981,28 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
     if(/sal|saliniz|gerador/.test(s))return 'Gerador de sal gasta sal conforme o uso. Me fala a leitura do teste que eu te ajudo.';
     if(/algicida|alga/.test(s))return 'Alga é chata, mas resolve: escova bem e ajusta o cloro. Nunca mistura os produtos, hein?';
     if(/qual (e|é) seu trabalho|o que você faz|o que voce faz/.test(s))return 'Cuido de piscina: limpeza, tratamento da água e equipamentos. Tô aqui pra isso.';
-    return 'Posso falar de cloro, pH, filtro, limpeza, equipamentos... ou só bater um papo. O que você quer saber?';
+    if(/lua/.test(s)){
+      if(/cor/.test(s))return 'A lua parece branca ou amarelada daqui, mas na verdade ela é cinza claro, como o solo. O brilho é o sol batendo nela. Bonita, né? 🌙';
+      if(/cheio|cheia|nova|fase|minguante|crescente/.test(s))return 'A lua muda de fase conforme a posição dela em relação ao sol e à Terra: nova, crescente, cheia e minguante. Qual fase você viu hoje?';
+      return 'A lua é o satélite da Terra, fica a cerca de 384 mil km daqui e aparece em fases diferentes. Quer saber cor, fase ou curiosidade?';
+    }
+    if(/sol/.test(s))return 'O sol é a estrela que ilumina e aquece a Terra — e também ajuda a aquecer a água da piscina.';
+    if(/céu|ceu|nuvem|chuva|tempo|clima/.test(s))return 'Olha o céu aí! Se o tempo fechar, melhor proteger a piscina da sujeira e conferir o cloro depois da chuva.';
+    if(/cor/.test(s))return 'Cor é a forma como nossos olhos enxergam a luz. No fundo, tudo é luz de diferentes comprimentos de onda. Quer saber a cor de algo específico?';
+    if(/água|agua/.test(s))return 'A água é incolor, mas parece azul em grandes quantidades porque absorve um pouco da luz vermelha. Na piscina, a cor azul também vem da reflexão do céu.';
+    if(/futebol|time|jogo|partida|gol/.test(s))return 'Hmm, futebol eu acompanho de longe! Mas se o jogo rolar, depois me conta o resultado.';
+    if(/comida|jantar|almoço|almaco|receita|cozinhar/.test(s))return 'Comida boa é com piscina limpa: precisa de cuidado. O que você vai comer hoje?';
+    if(/família|familia|amigo|amiga|filho|filha|marido|mulher/.test(s))return 'Piscina é lugar de família mesmo. Quem vai nadar com você hoje?';
+    if(/trabalho|serviço|servico|emprego|chefe/.test(s))return 'Eu trabalho cuidando de piscina, e você? Como foi o dia aí?';
+    if(/quantos|quanto custa|preço|preco|valor/.test(s))return 'Isso depende do serviço e do tamanho da piscina. Me conta o que você precisa que eu te ajudo a entender.';
+    if(/sim|não|nao|talvez|claro|com certeza/.test(s))return 'Beleza! Se mudar de ideia ou precisar de algo, é só falar.';
+    if(/ajuda|socorro|help/.test(s))return 'Tô aqui! Pode falar de cloro, pH, filtro, limpeza ou qualquer dúvida da piscina.';
+    return 'Hmm, posso não ter entendido tudo, mas tô aqui pra conversar. Pode perguntar sobre piscina, ciência, vida... ou só falar o que tá passando pela cabeça.';
   }
 
   function freeAI(prompt){
     var controller=window.AbortController?new AbortController():null;
-    var timer=controller?setTimeout(function(){controller.abort();},2500):null;
+    var timer=controller?setTimeout(function(){controller.abort();},4000):null;
     return fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},
       signal:controller?controller.signal:undefined,
       body:JSON.stringify({model:'openai',messages:[{role:'user',content:prompt}],temperature:0.5,max_tokens:120})})
