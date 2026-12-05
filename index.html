@@ -973,28 +973,30 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
 
   function freeAI(prompt){
     var controller=window.AbortController?new AbortController():null;
-    var timer=controller?setTimeout(function(){controller.abort();},8000):null;
+    var timer=controller?setTimeout(function(){controller.abort();},3500):null;
     return fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},
       signal:controller?controller.signal:undefined,
-      body:JSON.stringify({model:'openai',messages:[{role:'user',content:prompt}],temperature:0.2})})
+      body:JSON.stringify({model:'openai',messages:[{role:'user',content:prompt}],temperature:0.5,max_tokens:120})})
       .then(function(r){return r.ok?r.json():null;})
       .then(function(j){return j&&j.choices&&j.choices[0]&&j.choices[0].message?j.choices[0].message.content:'';})
       .catch(function(){return '';})
       .finally(function(){if(timer)clearTimeout(timer);});
   }
 
+  var chatTurn=0;
   function sendChat(){
     var q=$('chatTxt').value.trim();if(!q)return;
+    var turn=++chatTurn;
     addChat('user',q);$('chatTxt').value='';
     var local=localChat(q), reply=addChat('ai',local);
     var userEntry={who:'user',text:q}, aiEntry={who:'ai',text:local};
     chatMsgs.push(userEntry,aiEntry);
-    var system='Você é o piscineiro da Touro Azul, um profissional experiente e conversador. Responda em português do Brasil, de forma natural, direta e amigável, como numa conversa de WhatsApp. Fale sobre qualquer assunto relacionado a piscinas: limpeza, filtração, bombas, filtros, escovação, aspiração, manutenção, água turva ou verde, cloro, pH, alcalinidade, sal, algicida, equipamentos e rotina de tratamento. Também pode conversar sobre outros temas de forma leve e descontraída. Faça perguntas quando ajudar a entender a situação. Se pedirem dose exata, peça a leitura do teste, o volume da piscina e a concentração do produto em vez de inventar números. Nunca recomende misturar produtos químicos. Responda de 1 a 4 frases, sem textos longos.';
+    var system='Você é o piscineiro da Touro Azul. Responda em português do Brasil, natural, direto e amigável, como no WhatsApp. Fale sobre qualquer tema de piscinas e também converse de forma leve sobre outros assuntos. Se pedirem dose exata, peça leitura do teste, volume e concentração do produto. Nunca recomende misturar produtos. Responda em até 3 frases curtas.';
     var hist=chatMsgs.slice(-8).map(function(m){return (m.who==='user'?'Cliente':'Piscineiro')+': '+m.text;}).join('\n');
     var convo=system+'\n\n'+hist+'\nCliente: '+q;
     freeAI(convo).then(function(ans){
       ans=(ans||'').trim();
-      if(ans&&reply&&reply.isConnected){
+      if(turn===chatTurn&&ans&&reply&&reply.isConnected){
         reply.lastChild.textContent=ans;
         aiEntry.text=ans;
       }
