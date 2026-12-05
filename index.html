@@ -216,9 +216,13 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
       <input type="number" id="poolL" inputmode="decimal" min="1" max="50" step="0.1" placeholder="Ex.: 8">
       <div class="btn-row" style="margin-top:12px">
         <label class="ghost" for="waterPhoto"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l1.6-2h6.8L17 7h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg></span> Foto da água</label>
-        <label class="ghost" for="waterGallery"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg></span> Foto do pH</label>
+        <label class="ghost" for="waterPicker"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg></span> Galeria da água</label>
+      </div>
+      <div class="btn-row" style="margin-top:8px">
+        <label class="ghost" for="waterGallery"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l1 3h4a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4z"/><circle cx="12" cy="13" r="3.5"/></svg></span> Foto do pH</label>
       </div>
       <input id="waterPhoto" type="file" accept="image/*" capture="environment" hidden>
+      <input id="waterPicker" type="file" accept="image/*" hidden>
       <input id="waterGallery" type="file" accept="image/*" hidden>
     </section>
 
@@ -939,6 +943,7 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
   $('tabCapture').addEventListener('click',function(){switchTab('capture');});
   $('tabDoseBtn').addEventListener('click',function(){switchTab('dose');});
   $('waterPhoto').addEventListener('change',function(e){handlePhoto(e,'water');});
+  $('waterPicker').addEventListener('change',function(e){handlePhoto(e,'water');});
   $('waterGallery').addEventListener('change',function(e){handlePhoto(e,'ph');});
   $('poolW').addEventListener('input',calculateDose);
   $('poolL').addEventListener('input',calculateDose);
@@ -984,17 +989,12 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
     var local=localChat(q), reply=addChat('ai',local);
     var userEntry={who:'user',text:q}, aiEntry={who:'ai',text:local};
     chatMsgs.push(userEntry,aiEntry);
-    var system='Você é um assistente de apoio para piscineiro profissional. Converse sobre limpeza, filtração, bombas, filtros, escovação, aspiração, manutenção, água turva/verde, cloro, pH e alcalinidade. Responda em português natural, acolhedor e prático. Faça uma pergunta de esclarecimento quando faltar contexto. Não diagnostique química pela foto e não invente dose: peça leitura do teste, concentração e rótulo. Nunca recomende misturar produtos. Para temas fora de piscinas, responda brevemente e volte ao assunto.';
-    var hist=chatMsgs.slice(-6).map(function(m){return (m.who==='user'?'Cliente':'Piscineiro')+': '+m.text;}).join('\n');
+    var system='Você é o piscineiro da Touro Azul, um profissional experiente e conversador. Responda em português do Brasil, de forma natural, direta e amigável, como numa conversa de WhatsApp. Fale sobre qualquer assunto relacionado a piscinas: limpeza, filtração, bombas, filtros, escovação, aspiração, manutenção, água turva ou verde, cloro, pH, alcalinidade, sal, algicida, equipamentos e rotina de tratamento. Também pode conversar sobre outros temas de forma leve e descontraída. Faça perguntas quando ajudar a entender a situação. Se pedirem dose exata, peça a leitura do teste, o volume da piscina e a concentração do produto em vez de inventar números. Nunca recomende misturar produtos químicos. Responda de 1 a 4 frases, sem textos longos.';
+    var hist=chatMsgs.slice(-8).map(function(m){return (m.who==='user'?'Cliente':'Piscineiro')+': '+m.text;}).join('\n');
     var convo=system+'\n\n'+hist+'\nCliente: '+q;
-    // Perguntas sobre dose/química ficam na resposta imediata e conservadora;
-    // não deixamos um modelo externo inventar uma quantidade.
-    if(/cloro|barrilha|sulfato|dose|dosagem|grama|alcalinidade|\bpH\b/i.test(q))return;
     freeAI(convo).then(function(ans){
       ans=(ans||'').trim();
-      var unsafeDose=/\b\d+(?:[.,]\d+)?\s*(?:g|gramas?|ml|ppm)\b/i.test(ans)&&
-        /(cloro|barrilha|sulfato|dose|dosagem)/i.test(ans);
-      if(ans&&!unsafeDose&&reply&&reply.isConnected){
+      if(ans&&reply&&reply.isConnected){
         reply.lastChild.textContent=ans;
         aiEntry.text=ans;
       }
