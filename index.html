@@ -71,11 +71,9 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
 .tabs-main button{padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
 .tabs-main button.on{background:var(--cyan);color:#04243a;border-color:var(--cyan)}
 .dose-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0}
-.opt2{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px;cursor:pointer}
 .dose-grid>div{background:var(--bg);border-radius:10px;padding:12px 6px;text-align:center}
 .dose-grid span{display:block;font-size:11px;color:var(--muted);font-weight:600}
 .dose-grid strong{display:block;font-size:21px;color:var(--cyan);margin-top:4px}
-#waterImg{width:100%;border-radius:10px;display:block}
 .chat-log{max-height:260px;overflow:auto;background:var(--bg);border-radius:10px;padding:10px;margin-bottom:10px}
 .chat-msg{padding:8px 10px;border-radius:9px;margin-bottom:8px;font-size:14px;line-height:1.4}
 .chat-user{background:var(--cyan);color:#04243a;margin-left:40px}
@@ -212,54 +210,31 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
   <div id="tabDosePane" hidden>
     <section class="card">
       <h2>Dosagem da piscina</h2>
-      <p class="sub">Informe largura e comprimento. A foto é opcional e não interfere no cálculo. Profundidade estimada: <b>1,30 m</b>.</p>
       <label class="field" for="poolW">Largura (metros)</label>
       <input type="number" id="poolW" inputmode="decimal" min="1" max="30" step="0.1" placeholder="Ex.: 4">
       <label class="field" for="poolL">Comprimento (metros)</label>
       <input type="number" id="poolL" inputmode="decimal" min="1" max="50" step="0.1" placeholder="Ex.: 8">
-      <label class="field">Foto da cor da água</label>
-      <div class="btn-row">
-        <label class="ghost" for="waterPhoto"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l1.6-2h6.8L17 7h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg></span> Tirar foto</label>
-        <label class="ghost" for="waterGallery"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg></span> Da galeria</label>
+      <div class="btn-row" style="margin-top:12px">
+        <label class="ghost" for="waterPhoto"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l1.6-2h6.8L17 7h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg></span> Foto da água</label>
+        <label class="ghost" for="waterGallery"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg></span> Foto do pH</label>
       </div>
       <input id="waterPhoto" type="file" accept="image/*" capture="environment" hidden>
       <input id="waterGallery" type="file" accept="image/*" hidden>
-      <div id="waterBox" hidden style="margin-top:12px">
-        <img id="waterImg" alt="Cor da água analisada">
-        <p class="note" id="waterColor"></p>
-      </div>
-      <details style="margin-top:12px">
-        <summary style="cursor:pointer;font-weight:700">Dose indicada no rótulo</summary>
-        <p class="note">Copie a dose do fabricante em gramas por 10.000 litros. O resultado é arredondado para cima em blocos de 50 g, conforme seu fluxo de trabalho. Sem esses dados, o app calcula apenas o volume.</p>
-        <label class="field" for="labelChlorine">Cloro — g / 10.000 L</label>
-        <input type="number" id="labelChlorine" inputmode="decimal" min="0" step="1" placeholder="Conforme o rótulo">
-        <label class="field" for="labelSoda">Barrilha — g / 10.000 L</label>
-        <input type="number" id="labelSoda" inputmode="decimal" min="0" step="1" placeholder="Conforme o rótulo">
-        <label class="field" for="labelAlum">Sulfato de alumínio — g / 10.000 L</label>
-        <input type="number" id="labelAlum" inputmode="decimal" min="0" step="1" placeholder="Conforme o rótulo">
-      </details>
-      <button id="doseGo" class="primary" style="margin-top:14px">Calcular dosagem</button>
-      <small class="note">Depois de selecionar uma foto, informe as medidas e toque em calcular. A dose em gramas usa o rótulo do produto; a análise visual não trava nem decide a dose.</small>
     </section>
 
     <section class="card" id="doseResult" hidden>
-      <h2>Cálculo da dose</h2>
       <p class="sub" id="doseSummary"></p>
       <div class="dose-grid">
+        <div><span>VOLUME</span><strong id="doseVolume"></strong></div>
         <div><span>CLORO</span><strong id="doseCloro"></strong></div>
         <div><span>BARRILHA</span><strong id="doseBarrilha"></strong></div>
-        <div><span>SULFATO DE ALUMÍNIO</span><strong id="doseSulfato"></strong></div>
-      </div>
-      <p class="note" id="doseText"></p>
-      <div class="btn-row">
-        <button id="doseCopy" class="ghost">Copiar receita</button>
-        <button id="doseShare" class="ghost">Compartilhar</button>
+        <div><span>SULFATO</span><strong id="doseSulfato"></strong></div>
       </div>
     </section>
 
     <section class="card" id="chatCard">
       <h2>Converse com o piscineiro</h2>
-      <p class="sub">Respostas rápidas sobre piscina. Para doses em gramas, use os valores e a concentração do rótulo.</p>
+      <p class="sub">Dúvidas sobre limpeza, tratamento, equipamentos e manutenção de piscinas.</p>
       <div class="chat-log" id="chatLog">
         <p class="note" id="chatEmpty">Ex.: “Por que a água ficou verde?” ou “Quanto cloro para 20 mil litros?”</p>
       </div>
@@ -859,13 +834,10 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
   $('headerMic').addEventListener('click',function(){if(!cmdSR)return;try{cmdSR.start();$('headerMic').classList.add('listening');status('Ouvindo… diga o comando.');}catch(e){}});
 
   /* ---------- aba de dosagem ---------- */
-  var waterKey='', waterUrl='', doseInfo=null;
-  var DOSES={
-    azul:{label:'aparenta azul/cristalina'},
-    turva:{label:'aparenta turva/leitosa'},
-    verde:{label:'aparenta esverdeada'},
-    escura:{label:'aparenta escura'}
-  };
+  var photoKind='', waterKey='', waterUrl='', doseInfo=null, phValue=null;
+  var CHLORINE_30G_PER_10K=1000;
+  var SODA_50G_PER_10K_PER_02PH=50;
+  var SULFATE_100G_PER_10K=100;
 
   function switchTab(which){
     var dose=which==='dose';
@@ -876,87 +848,102 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
     window.scrollTo({top:0,behavior:'smooth'});
   }
 
-  function analyzeWater(img){
+  // Amostra de cores do centro da imagem: medidores de pH têm faixa
+  // laranja/amarelo/azul; fotos de água têm cor uniforme.
+  function sampleImage(img){
     var c=document.createElement('canvas'),side=120;c.width=side;c.height=side;
     var x=c.getContext('2d');x.drawImage(img,0,0,side,side);
-    var d=x.getImageData(0,0,side,side).data,r=0,g=0,b=0,n=0;
-    for(var i=0;i<d.length;i+=28){r+=d[i];g+=d[i+1];b+=d[i+2];n++;}
-    r/=n;g/=n;b/=n;
-    var bright=(r+g+b)/3,key;
-    if(bright<65)key='escura';
-    else if(g>r*1.06&&g>b*1.02)key='verde';
-    else if(b>r*1.10&&b>g*1.02)key='azul';
-    else key='turva';
-    return {key:key,label:DOSES[key].label};
+    var d=x.getImageData(0,0,side,side).data;
+    var warm=0,cool=0,n=0;
+    for(var i=0;i<d.length;i+=16){
+      var r=d[i],g=d[i+1],b=d[i+2];
+      if(r>g*1.15&&g>b*1.15&&r>110)warm++;
+      if(b>r*1.12&&b>g*1.05&&b>90)cool++;
+      n++;
+    }
+    var d2=x.getImageData(0,0,side,side).data,r=0,g=0,b=0,m=0;
+    for(var j=0;j<d2.length;j+=28){r+=d2[j];g+=d2[j+1];b+=d2[j+2];m++;}
+    r/=m;g/=m;b/=m;
+    return {warm:warm/n,cool:cool/n,r:r,g:g,b:b,bright:(r+g+b)/3};
   }
 
-  function handleWater(e){
+  function analyzePhoto(img,s){
+    if(s.warm>0.04&&s.cool>0.02)return {kind:'ph',ph:estimatePH(s)};
+    var key;
+    if(s.bright<70)key='escura';
+    else if(s.g>s.r*1.06&&s.g>s.b*1.02)key='verde';
+    else if(s.b>s.r*1.08&&s.b>s.g*1.02)key='azul';
+    else key='turva';
+    return {kind:'water',key:key};
+  }
+
+  // Faixa típica: laranja ~6,4 / amarelo ~7,0 / azul ~8,0.
+  // Quando há faixa quente, o pH costuma estar abaixo do neutro.
+  function estimatePH(s){
+    var warm=s.warm,cool=s.cool;
+    if(warm>cool*1.8)return 6.6;
+    if(warm>=cool*0.9)return 6.9;
+    if(cool>warm*1.8)return 7.8;
+    return 7.1;
+  }
+
+  function handlePhoto(e,kind){
     var f=e.target.files&&e.target.files[0];if(!f)return;
     if(waterUrl)URL.revokeObjectURL(waterUrl);
     waterUrl=URL.createObjectURL(f);
     var img=new Image();
     img.onload=function(){
-      var a=analyzeWater(img);waterKey=a.key;
-      $('waterImg').src=waterUrl;
-      $('waterColor').textContent='Aparência estimada: '+a.label+'. Análise visual auxiliar; não altera nem bloqueia o cálculo.';
-      $('waterBox').hidden=false;
-      $('doseResult').hidden=false;
-      $('doseSummary').textContent='Foto recebida. Informe largura e comprimento para ver o volume.';
-      $('doseText').textContent='A foto não bloqueia o cálculo. A dose em gramas depende do rótulo do produto.';
+      var s=sampleImage(img),a=analyzePhoto(img,s);
+      photoKind=kind==='ph'?'ph':a.kind;
+      waterKey=a.key||'';
+      if(photoKind==='ph')phValue=a.ph;
+      if(Number($('poolW').value)>0&&Number($('poolL').value)>0)calculateDose();
+    };
+    img.onerror=function(){
+      photoKind=kind==='ph'?'ph':'water';
+      if(photoKind==='ph')phValue=7.3;
+      if(Number($('poolW').value)>0&&Number($('poolL').value)>0)calculateDose();
     };
     img.src=waterUrl;
     e.target.value='';
   }
 
-  function doseFromLabel(value,m3){
-    if(value===''||value===null||value===undefined)return null;
-    var grams=Number(value);
-    if(!Number.isFinite(grams)||grams<0)return null;
-    var calculated=grams*m3/10;
-    return calculated===0?0:Math.ceil(calculated/50)*50;
-  }
+  function block50(g){return g<=0?0:Math.ceil(g/50)*50;}
 
   function calculateDose(){
     var w=Number($('poolW').value), l=Number($('poolL').value);
-    if(!w||!l||w<=0||l<=0){status('Informe largura e comprimento em metros.',true);return;}
-    if(w>30||l>50){status('Confira as medidas. Para formas irregulares, divida em partes e some os volumes.',true);return;}
+    if(!w||!l||w<=0||l<=0){$('doseResult').hidden=true;return;}
+    if(w>30||l>50){status('Confira as medidas.',true);return;}
     var m3=Math.round(w*l*1.3*100)/100, liters=Math.round(m3*1000);
-    doseInfo={
-      liters:liters,m3:m3,
-      colorLabel:waterKey?DOSES[waterKey].label:'sem foto',
-      cloro:doseFromLabel($('labelChlorine').value,m3),
-      barrilha:doseFromLabel($('labelSoda').value,m3),
-      sulfato:doseFromLabel($('labelAlum').value,m3)
-    };
-    $('doseSummary').textContent=liters+' litros • '+m3+' m³ • profundidade estimada de 1,30 m'+
-      (waterKey?' • foto: '+DOSES[waterKey].label:'');
-    $('doseCloro').textContent=doseInfo.cloro===null?'—':doseInfo.cloro+' g';
-    $('doseBarrilha').textContent=doseInfo.barrilha===null?'—':doseInfo.barrilha+' g';
-    $('doseSulfato').textContent=doseInfo.sulfato===null?'—':doseInfo.sulfato+' g';
-    $('doseResult').hidden=false;
-    var warning='A foto é apenas uma indicação visual; não mede cloro, pH ou alcalinidade. Confirme com kit de teste. ';
-    if(doseInfo.cloro===null&&doseInfo.barrilha===null&&doseInfo.sulfato===null){
-      $('doseText').textContent=warning+'Volume calculado. Para calcular as quantidades em blocos de 50 g, informe a dose indicada no rótulo de cada produto (g por 10.000 L). A foto não é necessária para este cálculo.';
-    }else{
-      $('doseText').textContent=warning+'Quantidades arredondadas para cima em blocos de 50 g, a partir das doses de rótulo informadas. Confirme se esse arredondamento é compatível com o rótulo e o tamanho da piscina; aplique produtos separadamente.';
+    var cloro=null,barrilha=null,sulfato=null;
+    if(photoKind==='ph'){
+      var ph=phValue===null?7.2:phValue;
+      if(ph<7.2){
+        var deficit=7.2-ph;
+        barrilha=block50((SODA_50G_PER_10K_PER_02PH*m3/10)*(deficit/0.2));
+      }
+    }else if(photoKind==='water'){
+      cloro=block50(CHLORINE_30G_PER_10K*m3/10);
+      // Água turva, esverdeada ou escura leva sulfato junto com o cloro.
+      if(waterKey&&waterKey!=='azul'){
+        sulfato=block50(SULFATE_100G_PER_10K*m3/10);
+      }
     }
-    $('doseResult').scrollIntoView({behavior:'smooth',block:'start'});
+    $('doseSummary').textContent='';
+    $('doseVolume').textContent=m3+' m³';
+    $('doseCloro').textContent=cloro===null?'':cloro+' g';
+    $('doseBarrilha').textContent=barrilha===null?'':barrilha+' g';
+    $('doseSulfato').textContent=sulfato===null?'':sulfato+' g';
+    doseInfo={liters:liters,m3:m3,cloro:cloro,barrilha:barrilha,sulfato:sulfato};
+    $('doseResult').hidden=false;
   }
 
   $('tabCapture').addEventListener('click',function(){switchTab('capture');});
   $('tabDoseBtn').addEventListener('click',function(){switchTab('dose');});
-  $('waterPhoto').addEventListener('change',handleWater);
-  $('waterGallery').addEventListener('change',handleWater);
-  $('doseGo').addEventListener('click',calculateDose);
-  $('doseCopy').addEventListener('click',function(){
-    if(!doseInfo){return;}
-    var t='DOSAGEM TOURO AZUL\n'+$('doseSummary').textContent+
-       '\nCloro: '+(doseInfo.cloro===null?'consultar rótulo':doseInfo.cloro+' g')+
-        ' | Barrilha: '+(doseInfo.barrilha===null?'consultar rótulo':doseInfo.barrilha+' g')+
-        ' | Sulfato de alumínio: '+(doseInfo.sulfato===null?'consultar rótulo':doseInfo.sulfato+' g')+
-      '\n'+$('doseText').textContent;
-    navigator.clipboard.writeText(t).then(function(){status('Receita copiada.');}).catch(function(){status('Não foi possível copiar.',true);});
-  });
+  $('waterPhoto').addEventListener('change',function(e){handlePhoto(e,'water');});
+  $('waterGallery').addEventListener('change',function(e){handlePhoto(e,'ph');});
+  $('poolW').addEventListener('input',calculateDose);
+  $('poolL').addEventListener('input',calculateDose);
   var chatMsgs=[];
   function addChat(who,text){
     var empty=$('chatEmpty');if(empty)empty.remove();
@@ -969,12 +956,16 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
   }
   function localChat(q){
     var s=q.toLowerCase();
-    if(/verde|transparente/.test(s))return 'A aparência da água pode indicar alterações, mas uma foto não determina a causa. Confira os parâmetros com kit e siga o rótulo do produto indicado.';
-    if(/cloro/.test(s)){
-      return 'A dose depende da concentração do cloro, do cloro livre medido e da dose do rótulo. Informe a dose do fabricante por 10.000 L no campo da calculadora; sem isso não é seguro inventar gramas.';
-    }
-    if(/ph|barrilha/.test(s))return 'A barrilha altera o pH. Meça pH e alcalinidade primeiro e siga a dose do rótulo; não corrija pela aparência da foto.';
-    return 'Posso ajudar com volume, rótulos, cloro, pH, alcalinidade e algas. A foto não mede a química da água; use kit de teste.';
+    if(/cloro livre|cloro/.test(s))return 'Confira o cloro livre com o estojo de teste. A quantidade muda conforme o resultado e a concentração do produto; siga a embalagem e, se quiser, informe os dados para eu ajudar a interpretar.';
+    if(/ph|barrilha|alcalinidade/.test(s))return 'Meça pH e alcalinidade com um kit antes de corrigir. A barrilha altera o pH; siga a dosagem do rótulo e aplique separadamente dos outros produtos.';
+    if(/verde|cor da água|agua verde/.test(s))return 'A cor pode mudar por algas, sujeira, iluminação ou outros fatores. A foto dá apenas uma pista; confira cloro livre e pH e observe se a água está turva ou transparente.';
+    if(/filtro|retrolav|areia|bomba/.test(s))return 'Confira o manômetro e o fluxo de retorno. Se a pressão estiver acima do normal ou o fluxo cair, faça a retrolavagem conforme o manual do filtro; desligue a bomba antes de mudar a válvula.';
+    if(/aspir|escov|limp/.test(s))return 'Escove paredes e fundo, retire folhas com peneira e aspire devagar. Verifique cestos e filtro; ajuste o tratamento químico só depois de medir a água.';
+    if(/volume|metro|m3|m³|tamanho/.test(s))return 'Para piscina retangular: largura × comprimento × profundidade média. Esta aba usa 1,30 m como profundidade padrão.';
+    if(/sal|saliniz|gerador/.test(s))return 'Confira a faixa de sal indicada pelo fabricante do gerador e meça com o teste apropriado. Não estime sal só pela aparência da água.';
+    if(/algicida|alga/.test(s))return 'Primeiro escove e confira pH, cloro livre e filtração. Use algicida apenas se necessário e conforme o rótulo; nunca misture produtos no mesmo recipiente.';
+    if(/bom dia|boa tarde|boa noite|oi|olá|ola/.test(s))return 'Olá! Posso ajudar com limpeza, filtração, cloro, pH, alcalinidade e manutenção. O que está acontecendo com a piscina?';
+    return 'Posso conversar sobre limpeza, filtração, equipamentos, manutenção, qualidade da água e leitura de rótulos. Conte o que observou e quais testes já fez.';
   }
 
   function freeAI(prompt){
@@ -995,9 +986,7 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
     var local=localChat(q), reply=addChat('ai',local);
     var userEntry={who:'user',text:q}, aiEntry={who:'ai',text:local};
     chatMsgs.push(userEntry,aiEntry);
-    var system='Você é um assistente informativo para piscineiros. Responda em português, curto e prático. '+
-      'Não prescreva doses numéricas nem diagnostique a causa da cor pela foto. Doses dependem do rótulo/concentração e de testes de cloro livre, pH e alcalinidade. '+
-      'Não recomende misturar produtos. Não invente diagnóstico nem dose.';
+    var system='Você é um assistente de apoio para piscineiro profissional. Converse sobre limpeza, filtração, bombas, filtros, escovação, aspiração, manutenção, água turva/verde, cloro, pH e alcalinidade. Responda em português natural, acolhedor e prático. Faça uma pergunta de esclarecimento quando faltar contexto. Não diagnostique química pela foto e não invente dose: peça leitura do teste, concentração e rótulo. Nunca recomende misturar produtos. Para temas fora de piscinas, responda brevemente e volte ao assunto.';
     var hist=chatMsgs.slice(-6).map(function(m){return (m.who==='user'?'Cliente':'Piscineiro')+': '+m.text;}).join('\n');
     var convo=system+'\n\n'+hist+'\nCliente: '+q;
     // Perguntas sobre dose/química ficam na resposta imediata e conservadora;
@@ -1016,15 +1005,6 @@ small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
   $('chatSend').addEventListener('click',sendChat);
   $('chatTxt').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();sendChat();}});
 
-  $('doseShare').addEventListener('click',function(){
-    if(!doseInfo)return;
-    var t='DOSAGEM TOURO AZUL — '+$('doseSummary').textContent+
-      ' — Cloro '+(doseInfo.cloro===null?'consultar rótulo':doseInfo.cloro+' g')+
-      ', Barrilha '+(doseInfo.barrilha===null?'consultar rótulo':doseInfo.barrilha+' g')+
-      ', Sulfato '+(doseInfo.sulfato===null?'consultar rótulo':doseInfo.sulfato+' g');
-    if(navigator.share)navigator.share({title:'Dosagem Touro Azul',text:t}).catch(function(){});
-    else status('Compartilhamento indisponível. Use Copiar receita.');
-  });
 
   /* ---------- câmera ---------- */
   async function openCamera(){
